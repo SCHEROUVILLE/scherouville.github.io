@@ -126,4 +126,15 @@
     requestAnimationFrame(pas);
     bouton.addEventListener('click', () => { marche = !marche; bouton.textContent = marche ? "Arrêter l'animation" : "Relancer l'animation"; });
   });
+  // Vidéo de la Summer Cup : lecture automatique sans le son quand elle est visible, sauf animations réduites ou économie de données.
+  document.querySelectorAll('.film').forEach(f => {
+    const v = f.querySelector('video'), lire = f.querySelector('.film-lecture'), son = f.querySelector('.film-son'); v.muted = true;
+    let voulu = !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData;
+    const maj = () => { lire.textContent = v.paused ? 'Lire' : 'Pause'; son.textContent = v.muted ? 'Activer le son' : 'Couper le son'; };
+    ['play', 'pause', 'volumechange'].forEach(x => v.addEventListener(x, maj)); maj();
+    new IntersectionObserver(([x]) => { if (x.isIntersecting && voulu) v.play().catch(() => {}); else v.pause(); }, { threshold: .25 }).observe(v);
+    const bascule = () => { voulu = v.paused; voulu ? v.play().catch(() => {}) : v.pause(); };
+    lire.addEventListener('click', bascule); v.addEventListener('click', bascule);
+    son.addEventListener('click', () => { v.muted = !v.muted; if (!v.muted) { voulu = true; v.currentTime = 0; v.play().catch(() => {}); } });
+  });
 }
