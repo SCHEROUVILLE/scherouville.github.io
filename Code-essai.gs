@@ -1,3 +1,136 @@
+/** @OnlyCurrentDoc
+ * Espace éducateurs du Sporting Club Hérouville : joueurs, convocations, demandes des seniors. À installer sur le compte Google du club.
+ * Ce fichier est assemblé par « npm run convocations » : règles (moteur) + catégories du site + lien avec le tableau.
+ */
+const TABLES = { 'Accès': ['nom', 'identifiant', 'categories', 'actif', 'sel', 'empreinte', 'echecs', 'bloque'], 'Joueurs': ['categorie', 'nom', 'prenom', 'licence'], 'Convocations': ['id', 'categorie', 'equipe', 'adversaire', 'terrain', 'date', 'rdv', 'lieu', 'adresse', 'joueurs'], 'Demandes seniors': ['recu', 'nom', 'prenom', 'annee', 'equipe', 'tel', 'mail', 'club', 'question'], 'Réglages': ['cle', 'valeur'], 'Catégories': ['nom', 'code', 'minimum'], 'Équipes': ['categorie', 'nom'], 'Sessions': ['empreinte', 'identifiant', 'acces', 'fin'] };
+const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const magasin = {
+  lire(t) { const f = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(t), n = f.getLastRow() - 1, c = TABLES[t]; return n < 1 ? [] : f.getRange(2, 1, n, c.length).getDisplayValues().filter(l => l[0]).map(l => Object.fromEntries(c.map((k, i) => [k, l[i]]))); },
+  ecrire(t, lignes) { const f = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(t), c = TABLES[t], avant = f.getLastRow() - 1;
+    if (lignes.length) { const manque = lignes.length + 1 - f.getMaxRows(); if (manque > 0) f.insertRowsAfter(f.getMaxRows(), manque); f.getRange(2, 1, lignes.length, c.length).setNumberFormat('@').setValues(lignes.map(l => c.map(k => l[k] == null ? '' : String(l[k])))); }
+    if (avant > lignes.length) f.getRange(2 + lignes.length, 1, avant - lignes.length, c.length).clearContent(); }
+};
+const octets = x => Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, x, Utilities.Charset.UTF_8).map(b => (b + 256) % 256);
+const outils = {
+  jour: () => Utilities.formatDate(new Date(), 'Europe/Paris', 'yyyy-MM-dd'), temps: () => Date.now(),
+  hasard(n) { let s = ''; while (s.length < n) octets(Utilities.getUuid() + Utilities.getUuid()).forEach(b => { if (b < 248) s += ALPHABET[b % 31]; }); return s.slice(0, n); },
+  empreinte: x => octets(x).map(b => ('0' + b.toString(16)).slice(-2)).join(''),
+  deriver(mdp, sel) { let x = sel + '|' + mdp; for (let i = 0; i < 300; i++) x = Utilities.base64Encode(Utilities.computeHmacSha256Signature(x, sel + mdp, Utilities.Charset.UTF_8)); return x; }
+};
+const avecVerrou = f => { const v = LockService.getScriptLock(); v.waitLock(20000); try { const r = f(); SpreadsheetApp.flush(); return r; } finally { v.releaseLock(); } };
+const reponse = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+function doGet() { return reponse({ ok: true }); }
+function doPost(e) { try { const p = JSON.parse(e.parameter.d); return reponse(avecVerrou(() => moteurConvocations(magasin, outils).executer(p))); } catch (x) { console.error(x); return reponse({ ok: false, message: 'Le service ne répond pas. Réessayez dans un instant.' }); } }
+function nettoyer() { avecVerrou(() => moteurConvocations(magasin, outils).nettoyer()); }
+
+// À lancer une fois. Relancé, il ajoute seulement ce qui manque.
+function installer() {
+  const c = SpreadsheetApp.getActiveSpreadsheet(); c.setSpreadsheetTimeZone('Europe/Paris');
+  Object.keys(TABLES).forEach(t => { const f = c.getSheetByName(t) || c.insertSheet(t); f.getRange(1, 1, f.getMaxRows(), TABLES[t].length).setNumberFormat('@'); f.getRange(1, 1, 1, TABLES[t].length).setValues([TABLES[t]]).setBackground('#2C5BA4').setFontColor('#FFFFFF').setFontWeight('bold'); f.setFrozenRows(1); if (t === 'Sessions') f.hideSheet(); });
+  const deja = magasin.lire('Catégories'), neuves = Object.keys(EQUIPES).filter(n => !deja.some(x => x.nom === n));
+  magasin.ecrire('Catégories', deja.concat(neuves.map(nom => ({ nom, code: outils.hasard(8), minimum: /^U1[0-3]$/.test(nom) ? '8' : '' }))));
+  magasin.ecrire('Équipes', magasin.lire('Équipes').concat(neuves.reduce((l, c) => l.concat(EQUIPES[c].map(nom => ({ categorie: c, nom }))), [])));
+  if (!magasin.lire('Réglages').length) magasin.ecrire('Réglages', [{ cle: 'whatsapp_amin', valeur: '' }]);
+  if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'nettoyer')) ScriptApp.newTrigger('nettoyer').timeBased().everyDays(1).atHour(3).create();
+}
+function onOpen() { SpreadsheetApp.getUi().createMenu('Espace éducateurs').addItem('Créer les mots de passe manquants', 'creerAcces').addToUi(); }
+// Onglet Accès : écrire le nom, les catégories séparées par des virgules (ou * pour toutes) et « oui ». Mot de passe oublié : vider la case empreinte et relancer.
+function creerAcces() {
+  const crees = []; avecVerrou(() => { const l = magasin.lire('Accès');
+    magasin.ecrire('Accès', l.map(a => { if (a.empreinte || a.actif !== 'oui') return a;
+      if (!a.identifiant) { const base = a.nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, ''); let id = base, n = 2; while (l.some(x => x !== a && x.identifiant === id)) id = base + n++; a.identifiant = id; }
+      const mdp = outils.hasard(12); a.sel = outils.hasard(16); a.empreinte = outils.deriver(mdp, a.sel); a.echecs = '0'; a.bloque = ''; crees.push(a.nom + ' : ' + a.identifiant + ' / ' + mdp); return a; })); });
+  SpreadsheetApp.getUi().alert(crees.length ? 'Identifiant / mot de passe, à transmettre à chaque personne. Ils ne seront plus affichés.\n\n' + crees.join('\n') : 'Aucun accès à créer.');
+}
+
+const EQUIPES = {
+ "Baby's": [
+  "Baby's Edgard LESCOT"
+ ],
+ "U6": [
+  "U6 Célia BELOUADANI",
+  "U6 Hugo NOWINSKI"
+ ],
+ "U7": [
+  "U7 Edem ADOUENI",
+  "U7 Driss BAKOUCHE",
+  "U7 Nail TERCHOUL",
+  "U7 Emmanuel EONE"
+ ],
+ "U8": [
+  "U8 Camille JOURDAN",
+  "U8 Kevin SOPHIE",
+  "U8 Junior MAROT"
+ ],
+ "U9": [
+  "U9 Hatab AIDARA",
+  "U9 Amin CHAREF",
+  "U9 Dieu LUYEYE MAVAKALA",
+  "U9 William OKOLIE",
+  "U9 Aubin LEPELTIER"
+ ],
+ "U10": [
+  "U10 Bafode SAKHO",
+  "U10 Edgard LESCOT",
+  "U10 Haytham KNIDLA"
+ ],
+ "U11": [
+  "U11 Valentin SAQUET",
+  "U11 Djybryl BOUCHAMA",
+  "U11 Mustapha SOULI",
+  "U11 Rostaing SANTE"
+ ],
+ "U12": [
+  "U12 Valentin SAQUET",
+  "U12 Djybryl BOUCHAMA",
+  "U12 Junior KOUAME",
+  "U12 Alex NDONGALA KIASANDA"
+ ],
+ "U13": [
+  "U13 Lucas BEN AHMED",
+  "U13 Mustapha SOULI",
+  "U13 Rostaing SANTE"
+ ],
+ "U14": [
+  "U14 Hatab AIDARA",
+  "U14 Edgard LESCOT",
+  "U14 Dieu LUYEYE MAVAKALA"
+ ],
+ "U15": [
+  "U15 Samir ZOUAOUI",
+  "U15 Kevin SOPHIE",
+  "U15 Kris DELANGE"
+ ],
+ "U16": [
+  "U16 Ferley AMOETANG",
+  "U16 Bafode SAKHO",
+  "U16 Camille JOURDAN"
+ ],
+ "U18": [
+  "U18 Seydina NDOUR",
+  "U18 Thaimu BANGURA"
+ ],
+ "Seniors": [
+  "Seniors Massamba NDOUR",
+  "Seniors Ymad KEFI",
+  "Seniors Driss BAKOUCHE"
+ ],
+ "Vétérans": [
+  "Vétérans Mustapha BENNOUAR"
+ ],
+ "Collège": [
+  "6e et 5e Charles RUGGIRELLO",
+  "4e et 3e Adam REZGUI"
+ ],
+ "Féminines": [
+  "U13 féminines Clara GUERNIER",
+  "U9 féminines Clara GUERNIER"
+ ],
+ "Sport adapté": [
+  "Sport adapté Lucas BEN AHMED"
+ ]
+};
+
 // Règles de l'espace privé. Le même code tourne dans Google Apps Script (vraies données) et dans la version de relecture (données inventées, en mémoire).
 // Tous les droits sont contrôlés ici, donc côté serveur : la page n'affiche que ce que cette fonction accepte de donner.
 // magasin : lire(table) -> lignes, ecrire(table, lignes). outils : jour(), temps(), hasard(n), empreinte(texte), deriver(motDePasse, sel).
@@ -113,4 +246,14 @@ function moteurConvocations(magasin, outils) {
     nettoyer() { const j = outils.jour(), limite = (Number(j.slice(0, 4)) - ANNEES) + j.slice(4);
       magasin.ecrire('Sessions', magasin.lire('Sessions').filter(s => Number(s.fin) > outils.temps())); magasin.ecrire('Convocations', magasin.lire('Convocations').filter(c => c.date >= j)); magasin.ecrire('Demandes seniors', magasin.lire('Demandes seniors').filter(x => x.recu >= limite)); },
   };
+}
+
+function installerEssai() {
+  installer(); avecVerrou(() => {
+    const J = 'BALLON Adam,CRAMPON Bilal,CORNER Chloé,DRIBBLE David,FILET Emma,GARDIEN Farid,PASSE Gabin,PENALTY Hugo,TRIBUNE Inès,LUCARNE Jules,SIFFLET Karim,MAILLOT Léa,POTEAU Malo,SURFACE Nina,TACLE Oscar,TOUCHE Paul,VOLEE Rayan,VICTOIRE Sofia,BANDEROLE Tom,CHRONO Yanis,ARBITRE Zoé,BRASSARD Amir,CALENDRIER Basile,CEINTURE Clara,CHAUSSETTE Diego,DRAPEAU Elsa,ECHARPE Fodé,FANION Gaspard,GAZON Hana,GOURDE Ilyes,LACET Jade,MEDAILLE Kévin,PELOUSE Lina,SURVETEMENT Moussa,TROPHEE Noah,VESTE Omar'.split(',').map((x, i) => ({ categorie: 'U11', nom: x.split(' ')[0], prenom: x.split(' ')[1], licence: '99' + String(10000001 + i * 137) })), sel = outils.hasard(16);
+    magasin.ecrire('Joueurs', J); magasin.ecrire('Convocations', []); magasin.ecrire('Sessions', []);
+    magasin.ecrire('Catégories', ['U11', 'U13'].map(nom => ({ nom, code: outils.hasard(8), minimum: '8' })));
+    magasin.ecrire('Équipes', ['U11', 'U13'].reduce((l, c) => l.concat(['Marc VESTIAIRE', 'Nadia CHASUBLE', 'Omar PLOT', 'Julie TABLEAU'].map(q => ({ categorie: c, nom: c + ' ' + q }))), []));
+    magasin.ecrire('Accès', [{ nom: 'Éducateur de test', identifiant: 'educateur', categories: 'U11,U13', actif: 'oui', sel, empreinte: outils.deriver('essai2027', sel), echecs: '0', bloque: '' }]);
+  });
 }

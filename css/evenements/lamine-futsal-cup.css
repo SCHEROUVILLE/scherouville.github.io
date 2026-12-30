@@ -1,9 +1,0 @@
-/* Lamine Futsal Cup : univers des affiches. Noir et blanc, écriture manuscrite, bleu du club en appoint. */
-[data-univers="lamine-futsal-cup"] .tete{background:#000}
-[data-univers="lamine-futsal-cup"] .tete h1 img{width:min(100%,560px)}
-[data-univers="lamine-futsal-cup"] .tete::after{background:linear-gradient(90deg,#000,transparent 45%)}
-[data-univers="lamine-futsal-cup"] .tete .btn:not(.second){background:#fff;color:#000;border-color:#fff}
-[data-univers="lamine-futsal-cup"] .sommaire a,[data-univers="lamine-futsal-cup"] .manque,[data-univers="lamine-futsal-cup"] .vide::before{color:#000}
-[data-univers="lamine-futsal-cup"] main .btn:not(.tete .btn):not(.inactif){background:#000;border-color:#000}
-/* Titres écrits à la main (police « Lamine Main ») ; textes, programme et boutons restent en Barlow Condensed. */
-[data-univers="lamine-futsal-cup"] main h2{font-family:"Lamine Main",var(--texte);font-weight:400;font-size:clamp(46px,5.4vw,68px);line-height:1.15;text-transform:none;color:#000}
