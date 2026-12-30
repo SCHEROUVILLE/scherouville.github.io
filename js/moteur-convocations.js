@@ -15,9 +15,13 @@ function moteurConvocations(magasin, outils) {
   };
   const droit = p => { const a = qui(p), c = categories(a).filter(x => x === p.categorie)[0]; if (!c) erreur("Vous n'avez pas accès à cette catégorie."); return { a, c }; };
   const liste = c => magasin.lire('Joueurs').filter(j => j.categorie === c).map(j => j.nom).sort((x, y) => x.localeCompare(y, 'fr'));
-  const montrer = c => ({ id: c.id, adversaire: c.adversaire, terrain: c.terrain, date: c.date, rdv: c.rdv, auteur: c.auteur, joueurs: JSON.parse(c.joueurs) });
-  const etat = c => { const l = magasin.lire('Convocations').filter(x => x.categorie === c).sort((x, y) => (x.date + x.rdv).localeCompare(y.date + y.rdv)), j = outils.jour();
-    return { categorie: c, joueurs: liste(c), avenir: l.filter(x => x.date >= j).map(montrer), historique: l.filter(x => x.date < j).reverse().map(montrer) }; };
+  const montrer = c => ({ id: c.id, equipe: c.equipe, adversaire: c.adversaire, terrain: c.terrain, date: c.date, rdv: c.rdv, lieu: c.lieu, adresse: c.adresse, joueurs: JSON.parse(c.joueurs) });
+  const enLigne = c => magasin.lire('Convocations').filter(x => x.categorie === c && x.date >= outils.jour()).sort((x, y) => (x.date + x.rdv + x.equipe).localeCompare(y.date + y.rdv + y.equipe));
+  const nomsEquipes = c => magasin.lire('Équipes').filter(q => q.categorie === c).map(q => q.nom);
+  // Samedi et dimanche comptent ensemble : un joueur n'est convoqué que dans une équipe par week-end.
+  const periode = d => { const j = new Date(d + 'T00:00:00Z'); if (j.getUTCDay() === 0) j.setUTCDate(j.getUTCDate() - 1); return j.toISOString().slice(0, 10); };
+  const lignes = (l, max) => { const vus = {}; return (Array.isArray(l) ? l : []).map(x => net(x, max)).filter(x => x && !vus[x.toLowerCase()] && (vus[x.toLowerCase()] = true)); };
+  const etat = c => ({ categorie: c, code: magasin.lire('Catégories').filter(x => x.nom === c)[0].code, equipes: nomsEquipes(c), joueurs: liste(c), convocations: enLigne(c).map(montrer) });
   const actions = {
     connexion(p) {
       const id = String(p.identifiant || '').trim().toLowerCase(), a = magasin.lire('Accès').filter(x => x.identifiant && x.identifiant === id && x.actif === 'oui' && x.empreinte)[0];
@@ -38,26 +42,39 @@ function moteurConvocations(magasin, outils) {
     },
     categorie(p) { return etat(droit(p).c); },
     joueurs(p) {
-      const { c } = droit(p), vus = {}, l = (Array.isArray(p.joueurs) ? p.joueurs : []).map(x => net(x, 60)).filter(x => x && !vus[x.toLowerCase()] && (vus[x.toLowerCase()] = true));
-      if (l.length > 200) erreur('200 joueurs au maximum par catégorie.');
+      const { c } = droit(p), l = lignes(p.joueurs, 60); if (l.length > 200) erreur('200 joueurs au maximum par catégorie.');
       magasin.ecrire('Joueurs', magasin.lire('Joueurs').filter(j => j.categorie !== c).concat(l.map(nom => ({ categorie: c, nom })))); return etat(c);
     },
+    equipes(p) {
+      const { c } = droit(p), l = lignes(p.equipes, 60), prises = enLigne(c).map(x => x.equipe).filter(q => l.indexOf(q) < 0);
+      if (!l.length) erreur('Gardez au moins une équipe.'); if (l.length > 12) erreur('12 équipes au maximum par catégorie.');
+      if (prises.length) erreur(prises[0] + ' a une convocation en ligne. Supprimez-la avant de retirer ou de renommer cette équipe.');
+      magasin.ecrire('Équipes', magasin.lire('Équipes').filter(q => q.categorie !== c).concat(l.map(nom => ({ categorie: c, nom })))); return etat(c);
+    },
     enregistrer(p) {
-      const { a, c } = droit(p), v = p.convocation || {}, toutes = magasin.lire('Convocations'), avant = v.id ? toutes.filter(x => x.id === String(v.id) && x.categorie === c)[0] : null;
+      const { c } = droit(p), v = p.convocation || {}, toutes = magasin.lire('Convocations'), avant = v.id ? toutes.filter(x => x.id === String(v.id) && x.categorie === c)[0] : null;
       if (v.id && !avant) erreur("Cette convocation n'existe plus.");
-      const d = String(v.date || ''), n = { id: avant ? avant.id : outils.hasard(12), categorie: c, adversaire: net(v.adversaire), terrain: ['Domicile', 'Extérieur'].indexOf(v.terrain) >= 0 ? v.terrain : '', date: d, rdv: /^([01]\d|2[0-3]):[0-5]\d$/.test(v.rdv) ? v.rdv : '', auteur: avant ? avant.auteur : a.nom };
+      const d = String(v.date || ''), n = { id: avant ? avant.id : outils.hasard(12), categorie: c, equipe: nomsEquipes(c).filter(q => q === v.equipe)[0] || '', adversaire: net(v.adversaire), terrain: ['Domicile', 'Extérieur'].indexOf(v.terrain) >= 0 ? v.terrain : '', date: d, rdv: /^([01]\d|2[0-3]):[0-5]\d$/.test(v.rdv) ? v.rdv : '', lieu: ['Au club', 'Sur place'].indexOf(v.lieu) >= 0 ? v.lieu : '', adresse: net(v.adresse, 160) };
+      if (!n.equipe) erreur("Choisissez l'équipe.");
       if (!n.adversaire) erreur("Indiquez l'adversaire.");
       if (!n.terrain) erreur('Choisissez domicile ou extérieur.');
       if (!/^\d{4}-\d\d-\d\d$/.test(d) || isNaN(Date.parse(d)) || new Date(d + 'T00:00:00Z').toISOString().slice(0, 10) !== d) erreur('Indiquez la date du match.');
-      if (d < outils.jour() && !(avant && avant.date === d)) erreur('Cette date est déjà passée.');
+      if (d < outils.jour()) erreur('Cette date est déjà passée.');
       if (!n.rdv) erreur("Indiquez l'heure du rendez-vous.");
+      if (!n.lieu) erreur('Choisissez le lieu du rendez-vous.');
+      if (n.lieu === 'Sur place' && !n.adresse) erreur("Indiquez le stade ou l'adresse du match.");
+      if (toutes.some(x => x.id !== n.id && x.categorie === c && x.equipe === n.equipe && x.date === d)) erreur(n.equipe + ' a déjà une convocation ce jour-là. Modifiez-la.');
       // Un joueur retiré de la liste reste possible dans une convocation où il figurait déjà.
       const permis = liste(c).concat(avant ? JSON.parse(avant.joueurs) : []), choix = (Array.isArray(v.joueurs) ? v.joueurs : []).map(String), j = choix.filter((x, i) => permis.indexOf(x) >= 0 && choix.indexOf(x) === i);
       if (!j.length) erreur('Cochez au moins un joueur.');
+      toutes.filter(x => x.id !== n.id && x.categorie === c && periode(x.date) === periode(d)).forEach(x => { const deux = JSON.parse(x.joueurs).filter(y => j.indexOf(y) >= 0); if (deux.length) erreur(deux.join(', ') + (deux.length > 1 ? ' sont déjà convoqués avec ' : ' est déjà convoqué avec ') + x.equipe + ' ce week-end-là.', { doublon: true }); });
       n.joueurs = JSON.stringify(j);
       magasin.ecrire('Convocations', toutes.filter(x => x.id !== n.id).concat(n)); return Object.assign(etat(c), { enregistree: n.id });
     },
     supprimer(p) { const { c } = droit(p); magasin.ecrire('Convocations', magasin.lire('Convocations').filter(x => !(x.id === p.id && x.categorie === c))); return etat(c); },
+    nouveauCode(p) { const { c } = droit(p), code = outils.hasard(8); magasin.ecrire('Catégories', magasin.lire('Catégories').map(x => x.nom === c ? Object.assign({}, x, { code }) : x)); return etat(c); },
+    // Onglet Convocations du site : le code de la catégorie, contenu dans le lien, donne les convocations en ligne et rien d'autre.
+    voir(p) { const k = String(p.code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), c = k.length >= 8 && magasin.lire('Catégories').filter(x => x.code === k)[0]; if (!c) erreur("Ce code n'est pas reconnu. Demandez le lien à l'éducateur.", { inconnu: true }); return { categorie: c.nom, convocations: enLigne(c.nom).map(montrer).map(x => { delete x.id; return x; }) }; },
     // Formulaire public des seniors : le numéro d'Amin n'est donné qu'ici, une fois le formulaire rempli. Il n'est écrit dans aucune page du site.
     contactSeniors(p) {
       const g = k => net(p[k], 120), q = { nom: g('nom'), prenom: g('prenom'), annee: g('annee'), equipe: g('equipe'), tel: g('tel'), mail: g('mail'), club: g('club'), question: net(p.question, 600) };
@@ -71,9 +88,9 @@ function moteurConvocations(magasin, outils) {
     },
   };
   return {
-    executer(p) { try { const f = p && Object.prototype.hasOwnProperty.call(actions, p.action) && actions[p.action]; if (!f) erreur('Action inconnue.'); return Object.assign({ ok: true }, f(p)); } catch (x) { if (!x.prevu) throw x; return { ok: false, message: x.message, expiree: !!x.expiree }; } },
-    // Chaque nuit : connexions expirées, et tout ce qui a plus de 3 ans (durée annoncée dans la politique de confidentialité).
+    executer(p) { try { const f = p && Object.prototype.hasOwnProperty.call(actions, p.action) && actions[p.action]; if (!f) erreur('Action inconnue.'); return Object.assign({ ok: true }, f(p)); } catch (x) { if (!x.prevu) throw x; return { ok: false, message: x.message, expiree: !!x.expiree, doublon: !!x.doublon, inconnu: !!x.inconnu }; } },
+    // Chaque nuit : convocations passées et connexions expirées, puis les demandes de plus de 3 ans (durée annoncée dans la politique de confidentialité).
     nettoyer() { const j = outils.jour(), limite = (Number(j.slice(0, 4)) - ANNEES) + j.slice(4);
-      magasin.ecrire('Sessions', magasin.lire('Sessions').filter(s => Number(s.fin) > outils.temps())); magasin.ecrire('Convocations', magasin.lire('Convocations').filter(c => c.date >= limite)); magasin.ecrire('Demandes seniors', magasin.lire('Demandes seniors').filter(x => x.recu >= limite)); },
+      magasin.ecrire('Sessions', magasin.lire('Sessions').filter(s => Number(s.fin) > outils.temps())); magasin.ecrire('Convocations', magasin.lire('Convocations').filter(c => c.date >= j)); magasin.ecrire('Demandes seniors', magasin.lire('Demandes seniors').filter(x => x.recu >= limite)); },
   };
 }
