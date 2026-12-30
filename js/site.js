@@ -41,7 +41,7 @@
     f.addEventListener('change', maj); maj();
     f.addEventListener('input', ev => { ev.target.removeAttribute('aria-invalid'); erreur.hidden = true; });
     const message = wa => { const g = t => wa ? '*' + t + '*' : t.toUpperCase(); return [`Bonjour ${T.prenom},`, '', `Le club ${v('club')} (${v('ville')}) souhaite s'inscrire à la ${T.nom}.`, '', g('Le club'), 'Club : ' + v('club'), 'Ville : ' + v('ville'), 'Responsable : ' + v('responsable'), 'Téléphone : ' + v('tel'), 'E-mail : ' + v('email'), '', g(`Nos équipes (${choisies().length})`),
-      ...choisies().map(i => { const edu = [v('edu' + i), v('edutel' + i)].filter(Boolean).join(', '); return `- ${T.cats[i].c}, ${T.cats[i].jour.toLowerCase()}${edu ? ` (éducateur : ${edu})` : ''}`; }), '', 'Tarif : ' + T.tarif, '', "Merci de m'envoyer le RIB et les informations pratiques.", '', v('responsable'), v('club')].join('\n'); };
+      ...choisies().map(i => { const edu = [v('edu' + i), v('edutel' + i)].filter(Boolean).join(', '); return `- ${T.cats[i].c}, ${T.cats[i].jour.toLowerCase()}, ${T.cats[i].lieu.toLowerCase().replace(/ (.)/, (_, a) => ' ' + a.toUpperCase())}${edu ? ` (éducateur : ${edu})` : ''}`; }), '', 'Tarif : ' + T.tarif, '', "Merci de m'envoyer le RIB et les informations pratiques.", '', v('responsable'), v('club')].join('\n'); };
     const ouvrir = { mail: () => { location.href = `mailto:${T.email}?subject=${encodeURIComponent(`Inscription ${T.nom} - ${v('club')}`)}&body=${encodeURIComponent(message().replace(/\n/g, '\r\n'))}`; }, wa: () => window.open(`https://wa.me/${T.wa}?text=${encodeURIComponent(message(true))}`, '_blank', 'noopener') };
     f.addEventListener('submit', ev => {
       ev.preventDefault();
@@ -64,7 +64,7 @@
       else if (q === 'copier') { try { await navigator.clipboard.writeText(message()); b.textContent = 'Message copié'; } catch { b.textContent = 'Copie impossible ici'; } }
       else {
         const t = x => x.replace(/[\\;,]/g, '\\$&'), ts = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
-        const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SC Herouville//Tournoi//FR', ...choisies().flatMap(i => { const x = T.cats[i]; return ['BEGIN:VEVENT', `UID:${x.c}-${x.iso}@scherouville.github.io`, 'DTSTAMP:' + ts, `DTSTART;TZID=Europe/Paris:${x.iso}T090000`, `DTEND;TZID=Europe/Paris:${x.iso}T160000`, 'SUMMARY:' + t(`${T.nom} - ${x.c}`), 'LOCATION:' + t(T.lieu), 'END:VEVENT']; }), 'END:VCALENDAR'].join('\r\n');
+        const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SC Herouville//Tournoi//FR', ...choisies().flatMap(i => { const x = T.cats[i]; return ['BEGIN:VEVENT', `UID:${x.c}-${x.iso}@scherouville.github.io`, 'DTSTAMP:' + ts, `DTSTART;TZID=Europe/Paris:${x.iso}T090000`, `DTEND;TZID=Europe/Paris:${x.iso}T${x.fin}`, 'SUMMARY:' + t(`${T.nom} - ${x.c}`), 'LOCATION:' + t(x.lieu + ', Hérouville-Saint-Clair'), 'END:VEVENT']; }), 'END:VCALENDAR'].join('\r\n');
         const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })), download: 'summer-cup-2027.ics' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); b.textContent = 'Ouvrez le fichier téléchargé';
       }
     });
