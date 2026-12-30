@@ -35,6 +35,14 @@
     const t = M.lignes.filter(l => { const k = [...l.matchAll(/\{([^}]+)\}/g)]; return k.length !== 1 || rep[k[0][1]]; }).map(l => l.replace(/\{([^}]+)\}/g, (_, k) => mettre(k, rep[k] || ''))).join('\n').replace(/\n{3,}/g, '\n\n');
     const n = f.querySelector('[data-nom="Votre année de naissance"]');
     if (n && auj.getFullYear() - n.value < 18) { n.setCustomValidity('Ce formulaire est réservé aux 18 ans et plus. Pour un plus jeune, utilisez « Inscrire mon enfant ».'); n.reportValidity(); n.addEventListener('input', () => n.setCustomValidity(''), { once: true }); return; }
+    // Seniors : le numéro n'est pas dans la page, le serveur du club donne le lien WhatsApp une fois la demande reçue.
+    if (f.dataset.wa === 'service') {
+      const etat = f.querySelector('.etat'), b = f.querySelector('button'), q = k => rep[k] || ''; etat.textContent = 'Un instant…'; b.disabled = true;
+      fetch(f.dataset.fichier, { method: 'POST', body: new URLSearchParams({ d: JSON.stringify({ action: 'contactSeniors', prenom: q('Votre prénom'), nom: q('Votre nom'), annee: q('Votre année de naissance'), equipe: q('Équipe souhaitée'), tel: mettre('téléphone', q('Votre téléphone')), mail: q('Votre e-mail'), club: q('Votre dernier club'), question: q('Une question, une précision ?'), message: t, site: f.elements.site.value }) }) })
+        .then(r => r.json()).then(r => { etat.textContent = r.ok ? 'Votre demande est enregistrée.' + (r.lien ? " WhatsApp s'ouvre avec votre message." : ' Le club vous recontacte.') : r.message; if (r.lien) location.href = r.lien; })
+        .catch(() => { etat.textContent = "Votre demande n'a pas pu être envoyée. Appelez le club au 02 31 94 69 05."; }).finally(() => { b.disabled = false; });
+      return;
+    }
     if (f.dataset.wa.includes('@')) { location.href = `mailto:${f.dataset.wa}?subject=${encodeURIComponent('Inscription seniors et vétérans - ' + rep['Votre prénom'] + ' ' + rep['Votre nom'])}&body=${encodeURIComponent(t.replace(/\n/g, '\r\n'))}`; return; }
     const a = document.createElement('a'); a.href = 'https://wa.me/' + f.dataset.wa + '?text=' + encodeURIComponent(t); a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove();
     // Inscription : la demande est aussi notée dans le fichier du club (Google Sheets).

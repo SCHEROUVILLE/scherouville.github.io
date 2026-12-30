@@ -320,12 +320,18 @@ h1,.tete h1,.article h1{line-height:1.12}
 
 .affiches .ev-summer-cup a{background:#FFC814;color:var(--bleu);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}.affiches .ev-summer-cup img{position:static;width:min(78%,360px);height:auto;object-fit:contain}.affiches .ev-summer-cup i{color:var(--bleu);font-weight:700}
 
-/* Convocations */
-.convocations,.espace,.resultat{display:grid;gap:28px}.espace,.resultat{gap:clamp(36px,5vw,60px)}.convocations [hidden]{display:none}.convocations h2{color:var(--bleu);text-transform:uppercase}.entree{max-width:520px}
+/* Espace privé des éducateurs */
+.espace-prive,.espace{display:grid;gap:28px}.espace{gap:clamp(28px,4vw,44px)}.espace-prive{scroll-margin-top:130px}.espace-prive h2,.espace-prive summary{color:var(--bleu);text-transform:uppercase}.entree{max-width:520px}
+.espace-prive .etat{padding:14px 18px;border:2px solid var(--bleu);font-size:22px}.espace-prive .etat.juste{background:var(--bleu);color:#fff}.espace-prive .etat.faux{border-color:#B3261E;color:#B3261E}
 .convocation{border-top:2px solid var(--encre);padding-top:22px;display:grid;gap:16px}.convocation h3{font-size:clamp(30px,3.4vw,42px);font-weight:700}.convocation h3 span{display:block;color:var(--bleu);margin-bottom:6px}.convocation h3 span::first-letter{text-transform:uppercase}.convocation h4{font-size:22px;margin:0}
-.espace section{display:grid;gap:20px}.convoques{columns:3;column-gap:32px;font-size:22px}.convoques li{break-inside:avoid;padding:5px 0}.gestes{display:flex;flex-wrap:wrap;gap:12px;align-items:center;max-width:none}.gestes .btn{cursor:pointer;font-size:20px}
+.espace section{display:grid;gap:28px}.espace details{border-top:2px solid var(--encre)}.espace summary{font:700 clamp(27px,3vw,36px)/1.1 var(--titre);padding:16px 0;cursor:pointer}.espace details[open]{padding-bottom:20px}.espace details .convocation{margin-top:22px}
+.convoques{columns:3;column-gap:32px;font-size:22px}.convoques li{break-inside:avoid;padding:5px 0}.gestes{display:flex;flex-wrap:wrap;gap:12px;align-items:center;max-width:none}.gestes .btn{font-size:20px}.espace-prive .btn{cursor:pointer}
 .qui{display:flex;justify-content:space-between;align-items:center;gap:20px}.qui p{font-weight:600}.lien{background:none;border:0;padding:10px 0;min-height:44px;font:600 20px/1.2 var(--texte);color:var(--bleu);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-.joueurs{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 24px}.joueurs legend{font-weight:600;padding:0 0 8px}.wa .joueurs label{display:flex;align-items:center;gap:12px;min-height:48px;border-top:1px solid var(--filet);font-weight:500;cursor:pointer}.wa .joueurs input{width:24px;min-height:24px;height:24px;flex:none;padding:0;accent-color:var(--bleu)}
-.convocations button:disabled{opacity:.5;cursor:wait}
-@media(max-width:760px){.convoques{columns:2}.gestes .btn{flex:1 1 100%;text-align:center}}
+.choix-categorie{display:flex;flex-wrap:wrap;gap:8px}.choix-categorie button{min-height:48px;padding:8px 18px;border:2px solid var(--bleu);background:#fff;color:var(--bleu);font:700 22px/1 var(--titre);cursor:pointer}.choix-categorie [aria-pressed=true]{background:var(--bleu);color:#fff}
+.wa fieldset{border:0;padding:0;margin:0;min-width:0}.wa legend{font-weight:600;padding:0 0 8px}.terrain{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.wa .terrain label{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border:2px solid var(--filet);font-size:22px;cursor:pointer}.wa .terrain label:has(:checked){border-color:var(--bleu);background:#EDF3FB}
+.joueurs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 24px}.tout{grid-column:1/-1}.wa .joueurs label{display:flex;align-items:center;gap:14px;min-height:52px;border-top:1px solid var(--filet);font-weight:500;font-size:22px;cursor:pointer}.wa .joueurs label:has(:checked){background:#EDF3FB;font-weight:700}
+.wa fieldset input{width:28px;min-height:28px;height:28px;flex:none;padding:0;margin:0;accent-color:var(--bleu)}.wa .joueurs input{margin-left:6px}.valider{display:flex;flex-wrap:wrap;gap:12px;position:sticky;bottom:0;padding:14px 0;background:#fff;border-top:2px solid var(--encre)}
+.espace-prive button:disabled{opacity:.5;cursor:wait}.espace-prive :focus-visible{outline:3px solid var(--nuit);outline-offset:2px}
+body:has(.espace-prive:not([hidden] *)) .inscrire-mobile{display:none}
+@media(max-width:760px){.convoques{columns:2}.gestes .btn{flex:1 1 100%;text-align:center}.joueurs{grid-template-columns:minmax(0,1fr)}.valider .btn{flex:1 1 auto;font-size:20px;padding-inline:12px}}
 .essai{border-left:6px solid #FFC814;padding:12px 18px;max-width:none}
