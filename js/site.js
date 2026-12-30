@@ -26,9 +26,47 @@
     });
   }
   // Formulaires : prépare le message WhatsApp, le visiteur l'envoie lui-même.
-  document.querySelectorAll('form.wa').forEach(f => f.addEventListener('submit', ev => {
+  document.querySelectorAll('form.wa:not(.tournoi)').forEach(f => f.addEventListener('submit', ev => {
     ev.preventDefault();
     const t = ['*' + f.dataset.titre + '*', ...[...f.querySelectorAll('[data-nom]')].filter(x => x.value.trim()).map(x => x.dataset.nom.replace(/ ?\?$/, '') + ' : ' + x.value.trim())].join('\n');
     const a = document.createElement('a'); a.href = 'https://wa.me/' + f.dataset.wa + '?text=' + encodeURIComponent(t); a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove();
   }));
+  // Inscription à un tournoi : le visiteur envoie lui-même l'e-mail ou le message WhatsApp préparé ici.
+  document.querySelectorAll('form.tournoi').forEach(f => {
+    const T = JSON.parse(f.dataset.tournoi), d = f.parentNode.querySelector('.pret'), erreur = f.querySelector('.erreur'), CLUB = ['club', 'ville', 'responsable', 'tel', 'email'], CLE = 'sch-tournoi-club';
+    const v = n => f.elements[n].value.trim(), choisies = () => [...f.querySelectorAll('[name=cat]:checked')].map(x => +x.value);
+    const nombre = n => n ? n + (n > 1 ? ' équipes choisies' : ' équipe choisie') : 'Aucune équipe choisie';
+    try { const m = JSON.parse(localStorage.getItem(CLE)); if (m) CLUB.forEach(n => { if (m[n]) f.elements[n].value = m[n]; }); } catch {}
+    const maj = () => { f.querySelectorAll('.equipe').forEach(q => { q.querySelector('.educateur').hidden = !q.querySelector('[name=cat]').checked; }); f.querySelector('.nb').textContent = nombre(choisies().length); };
+    f.addEventListener('change', maj); maj();
+    f.addEventListener('input', ev => { ev.target.removeAttribute('aria-invalid'); erreur.hidden = true; });
+    const message = wa => { const g = t => wa ? '*' + t + '*' : t.toUpperCase(); return [`Bonjour ${T.prenom},`, '', `Le club ${v('club')} (${v('ville')}) souhaite s'inscrire à la ${T.nom}.`, '', g('Le club'), 'Club : ' + v('club'), 'Ville : ' + v('ville'), 'Responsable : ' + v('responsable'), 'Téléphone : ' + v('tel'), 'E-mail : ' + v('email'), '', g(`Nos équipes (${choisies().length})`),
+      ...choisies().map(i => { const edu = [v('edu' + i), v('edutel' + i)].filter(Boolean).join(', '); return `- ${T.cats[i].c}, ${T.cats[i].jour.toLowerCase()}${edu ? ` (éducateur : ${edu})` : ''}`; }), '', 'Tarif : ' + T.tarif, '', "Merci de m'envoyer le RIB et les informations pratiques.", '', v('responsable'), v('club')].join('\n'); };
+    const ouvrir = { mail: () => { location.href = `mailto:${T.email}?subject=${encodeURIComponent(`Inscription ${T.nom} - ${v('club')}`)}&body=${encodeURIComponent(message().replace(/\n/g, '\r\n'))}`; }, wa: () => window.open(`https://wa.me/${T.wa}?text=${encodeURIComponent(message(true))}`, '_blank', 'noopener') };
+    f.addEventListener('submit', ev => {
+      ev.preventDefault();
+      const faux = CLUB.filter(n => !v(n) || (n === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v(n))) || (n === 'tel' && v(n).replace(/\D/g, '').length < 10)).map(n => f.elements[n]);
+      CLUB.forEach(n => f.elements[n].toggleAttribute('aria-invalid', false)); faux.forEach(x => x.setAttribute('aria-invalid', 'true'));
+      const dire = [faux.length && 'Complétez ou corrigez les champs encadrés en rouge.', !choisies().length && 'Choisissez au moins une catégorie.'].filter(Boolean);
+      erreur.textContent = dire.join(' '); erreur.hidden = !dire.length;
+      if (dire.length) return (faux[0] || f.querySelector('[name=cat]')).focus();
+      try { localStorage.setItem(CLE, JSON.stringify(Object.fromEntries(CLUB.map(n => [n, v(n)])))); } catch {}
+      const par = ev.submitter?.value === 'wa' ? 'wa' : 'mail'; ouvrir[par]();
+      d.querySelector('.ou').textContent = par === 'wa' ? "WhatsApp s'est ouvert avec votre message." : "Votre messagerie s'est ouverte avec votre message.";
+      d.querySelector('.pour').textContent = `${v('club')}, ${v('ville')}`;
+      d.querySelector('.choix').replaceChildren(...choisies().map(i => Object.assign(document.createElement('li'), { textContent: `${T.cats[i].c}, ${T.cats[i].jour.toLowerCase()}` })));
+      setTimeout(() => d.showModal(), 250);
+    });
+    d.addEventListener('click', async ev => {
+      const b = ev.target.closest('[data-fait]'); if (ev.target === d) return d.close(); if (!b) return;
+      const q = b.dataset.fait;
+      if (q === 'fermer') d.close(); else if (ouvrir[q]) ouvrir[q]();
+      else if (q === 'copier') { try { await navigator.clipboard.writeText(message()); b.textContent = 'Message copié'; } catch { b.textContent = 'Copie impossible ici'; } }
+      else {
+        const t = x => x.replace(/[\\;,]/g, '\\$&'), ts = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
+        const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SC Herouville//Tournoi//FR', ...choisies().flatMap(i => { const x = T.cats[i]; return ['BEGIN:VEVENT', `UID:${x.c}-${x.iso}@scherouville.github.io`, 'DTSTAMP:' + ts, `DTSTART;TZID=Europe/Paris:${x.iso}T090000`, `DTEND;TZID=Europe/Paris:${x.iso}T160000`, 'SUMMARY:' + t(`${T.nom} - ${x.c}`), 'LOCATION:' + t(T.lieu), 'END:VEVENT']; }), 'END:VCALENDAR'].join('\r\n');
+        const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })), download: 'summer-cup-2027.ics' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); b.textContent = 'Ouvrez le fichier téléchargé';
+      }
+    });
+  });
 }
