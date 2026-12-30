@@ -352,3 +352,4 @@ main:has(.conv){gap:18px}main:has(.conv)>*{margin-block:0}main:has(.conv) .tete{
 @media(min-width:1200px){.conv-equipe{--haut:122px}.pion{width:128px}}@media(max-width:380px){.pion{width:84px}}
 body:has(.conv:not([hidden],[hidden] *)) .inscrire-mobile{display:none}
 @media(max-width:760px){main:has(.conv){padding-top:0}.feuille ol{columns:2;column-gap:14px}.grille td,.grille th{padding-inline:5px}.lignes td{padding-right:6px}}
+@media(min-width:761px){.recit aside{grid-row:1/6}.recit aside>.archive{position:sticky;top:150px}}
