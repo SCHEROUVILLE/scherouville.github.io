@@ -314,3 +314,4 @@ h1,.tete h1,.article h1{line-height:1.12}
 .visionneuse .fermer{top:6px;right:4px}.visionneuse .avant{bottom:10px;left:4px}.visionneuse .apres{bottom:10px;right:4px}.visionneuse .rang{position:absolute;bottom:24px;left:0;right:0;margin:0 auto;text-align:center;max-width:none;font-size:18px}
 @media(max-width:760px){.frise li,.frise li:not(:has(figure)){grid-template-columns:minmax(0,1fr);grid-template-rows:none}.frise figure,.frise li:not(:has(figure)) p{grid-column:1;grid-row:auto}.frise figure{margin-top:18px}.frise li:not(:has(figure)) p{margin-top:12px}
 .rangee{flex-wrap:wrap}.rangee .archive{flex:1 1 100%}.rangee.n3 .archive:not(:last-child){flex:var(--r) 1 0}}
+.piege{position:absolute;left:-9999px}.etat:empty{display:none}.etat{font-weight:600;color:var(--bleu);max-width:none}

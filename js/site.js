@@ -32,8 +32,15 @@
     // Catégorie de la saison en cours, qui commence en juillet : né en 2019, U8 en 2026-2027.
     const auj = new Date(), age = auj.getFullYear() + (auj.getMonth() > 5) - rep['Année de naissance']; rep.categorie = age >= 6 && age <= 18 ? ` (U${age} cette saison)` : '';
     const mettre = (k, x) => k.includes('téléphone') && /^0\d{9}$/.test(x.replace(/[\s.-]/g, '')) ? x.replace(/[\s.-]/g, '').replace(/(..)(?=.)/g, '$1 ') : k.startsWith('Déjà') ? M.reponses[x] || '' : x;
-    const t = M.lignes.filter(l => !/^\{[^}]+\}$/.test(l) || rep[l.slice(1, -1)]).map(l => l.replace(/\{([^}]+)\}/g, (_, k) => mettre(k, rep[k] || ''))).join('\n').replace(/\n{3,}/g, '\n\n');
+    const t = M.lignes.filter(l => { const k = [...l.matchAll(/\{([^}]+)\}/g)]; return k.length !== 1 || rep[k[0][1]]; }).map(l => l.replace(/\{([^}]+)\}/g, (_, k) => mettre(k, rep[k] || ''))).join('\n').replace(/\n{3,}/g, '\n\n');
     const a = document.createElement('a'); a.href = 'https://wa.me/' + f.dataset.wa + '?text=' + encodeURIComponent(t); a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove();
+    // Inscription : la demande est aussi notée dans le fichier du club (Google Sheets).
+    if (!f.dataset.fichier) return;
+    const etat = f.querySelector('.etat'), q = k => rep[k] || '';
+    etat.textContent = 'Enregistrement de votre demande…';
+    fetch(f.dataset.fichier, { method: 'POST', keepalive: true, body: new URLSearchParams({ prenom: q("Prénom de l'enfant"), nom: q("Nom de l'enfant"), annee: q('Année de naissance'), categorie: age >= 6 && age <= 18 ? 'U' + age : age >= 4 && age < 6 ? "Baby's" : '', deja: q('Déjà joué en club ?'), rprenom: q('Votre prénom'), rnom: q('Votre nom'), tel: mettre('téléphone', q('Votre téléphone')), mail: q('Votre e-mail'), question: q('Une question, une précision ?'), site: f.elements.site.value }) })
+      .then(r => r.json()).then(r => { if (!r.ok) throw 0; etat.textContent = 'Votre demande est enregistrée. Pensez à envoyer aussi le message WhatsApp : Kris vous répond plus vite.'; })
+      .catch(() => { etat.textContent = "Votre demande n'a pas pu être enregistrée. Envoyez bien le message WhatsApp : Kris recevra toutes les informations."; });
   }));
   // Inscription à un tournoi : le visiteur envoie lui-même l'e-mail ou le message WhatsApp préparé ici.
   document.querySelectorAll('form.tournoi').forEach(f => {
