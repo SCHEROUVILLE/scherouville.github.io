@@ -101,4 +101,29 @@
     d.addEventListener('touchstart', ev => { x0 = ev.touches.length === 1 ? ev.touches[0].clientX : null; }, { passive: true });
     d.addEventListener('touchend', ev => { if (x0 === null) return; const dx = ev.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) voir(n + (dx < 0 ? 1 : -1)); });
   });
+  // Summer Cup : ballons, soleils, transat et parasol se promènent derrière la page. Rien ne bouge si le visiteur a réduit les animations.
+  document.querySelectorAll('.plage').forEach(pl => {
+    const page = pl.parentElement, bouton = page.querySelector('.pause-plage'), sable = page.querySelector('.sable');
+    const loin = () => pl.classList.toggle('loin', sable.getBoundingClientRect().bottom < innerHeight * .85); addEventListener('scroll', loin, { passive: true }); loin();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const D = [[.06, .3, 62, 38], [.78, .2, -26, 20], [.04, .66, 34, -22], [.8, .58, -36, -26], [.5, .75, -70, -44], [.3, .16, 22, 26], [.9, .85, -54, 48]];
+    const L = [...pl.children].map((el, i) => { const [x, y, vx, vy] = D[i]; return { el, x: x * innerWidth, y: y * innerHeight, vx, vy, a: 0, t: i * 2, type: el.className }; });
+    let avant = 0, marche = true; pl.classList.add('anime'); bouton.hidden = false;
+    const pas = h => {
+      const dt = Math.min(.05, (h - avant) / 1000 || 0); avant = h;
+      if (marche && pl.offsetParent !== undefined && pl.getClientRects().length) L.forEach(o => {
+        const w = o.el.offsetWidth, z = o.el.offsetHeight; if (!w) return;
+        o.t += dt; o.x += o.vx * dt; o.y += o.vy * dt;
+        const X = innerWidth - w * .75, Y = innerHeight - z * .75;
+        if (o.x < -w * .25) o.vx = Math.abs(o.vx); if (o.x > X) o.vx = -Math.abs(o.vx); if (o.y < 90) o.vy = Math.abs(o.vy); if (o.y > Y) o.vy = -Math.abs(o.vy);
+        o.x = Math.min(o.x, X + w); o.y = Math.min(o.y, Y + z);
+        o.a = o.type === 'ballon' ? o.a + o.vx * dt * 115 / w : o.type === 'soleil' ? o.a + 14 * dt : Math.sin(o.t * 1.1) * 9;
+        const saut = o.type === 'ballon' ? -Math.abs(Math.sin(o.t * 1.7)) * 46 : 0;
+        o.el.style.transform = `translate(${o.x.toFixed(1)}px,${(o.y + saut).toFixed(1)}px) rotate(${o.a.toFixed(1)}deg)`;
+      });
+      requestAnimationFrame(pas);
+    };
+    requestAnimationFrame(pas);
+    bouton.addEventListener('click', () => { marche = !marche; bouton.textContent = marche ? "Arrêter l'animation" : "Relancer l'animation"; });
+  });
 }

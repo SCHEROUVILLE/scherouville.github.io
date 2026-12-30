@@ -1,13 +1,23 @@
-/* Summer Cup : l'univers de la plaquette. Blanc, bleu du club, très grandes lettres. */
-.summer{padding:clamp(18px,3vw,40px) 0 clamp(36px,5vw,64px);color:var(--bleu)}
-.summer h1{margin:0;font:700 min(27.5vw,400px)/.86 var(--titre);text-transform:uppercase;letter-spacing:-.02em;display:flex;flex-wrap:wrap;column-gap:.2em;color:var(--bleu)}
-.summer .jours{margin-top:clamp(24px,3vw,44px);border-top:4px solid}.summer .jours p{margin:0;max-width:none;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 24px;padding:12px 0 14px;border-bottom:4px solid;font:700 clamp(32px,5.4vw,76px)/1.1 var(--titre)}.summer .jours b{font-weight:inherit}.summer .jours span{font-weight:500}
-.summer .actions{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;max-width:none}
+/* Summer Cup : l'univers du logo. Jaune soleil, bleu du club, blanc, lettres découpées. */
+[data-univers="summer-cup"]{--jaune:#FFC814;--decoupe:"Londrina Solid","Arial Narrow",sans-serif}
+[data-univers="summer-cup"] main{position:relative;z-index:0}
+.plage{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;transition:opacity .5s}.plage.loin{opacity:.3}
+.plage img{position:absolute;left:0;top:0;width:clamp(74px,10vw,150px);height:auto;will-change:transform}.plage .parasol,.plage .transat{width:clamp(96px,13vw,200px)}.plage .soleil{width:clamp(88px,11vw,170px)}
+.plage img:nth-child(1){transform:translate(5vw,24vh)}.plage img:nth-child(2){transform:translate(82vw,20vh)}.plage img:nth-child(3){transform:translate(3vw,62vh)}.plage img:nth-child(4){transform:translate(84vw,56vh)}.plage img:nth-child(n+5){visibility:hidden}.plage.anime img{visibility:visible}
+@media(max-width:760px){.plage img:nth-child(n+6){display:none}}
+.summer{padding:clamp(20px,3vw,44px) 0 0;color:var(--bleu)}.summer h1{margin:0;max-width:none;width:100%;line-height:0;text-align:center;display:block}.summer h1 img{display:inline-block}.summer h1 img{width:min(100%,760px,92vh);height:auto}
+.sable{position:relative;margin:clamp(20px,3vw,40px) calc(50% - 50vw) 0;padding:clamp(56px,6vw,92px) max(clamp(16px,4vw,40px),calc(50vw - 580px)) clamp(28px,3.6vw,52px);background:var(--jaune);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 34C130 4 250 2 390 26S650 58 800 30 1060 4 1200 28V60H0Z'/%3E%3C/svg%3E") top/100% 48px no-repeat,linear-gradient(#000,#000) 0 47px/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 34C130 4 250 2 390 26S650 58 800 30 1060 4 1200 28V60H0Z'/%3E%3C/svg%3E") top/100% 48px no-repeat,linear-gradient(#000,#000) 0 47px/100% 100% no-repeat}
+.summer .jours p{margin:0;max-width:none;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 24px;padding:8px 0 10px;border-bottom:5px solid;font:900 clamp(40px,6.4vw,88px)/1.08 var(--decoupe)}.summer .jours b{font-weight:inherit}.summer .jours span{font-weight:400}
+.summer .actions{margin-top:26px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;max-width:none}.pause-plage{cursor:pointer}
+[data-univers="summer-cup"] main .btn.second{background:#fff}
+[data-univers="summer-cup"] main .longue h2{font:900 clamp(38px,4.4vw,62px)/1.05 var(--decoupe);color:var(--bleu)}
+[data-univers="summer-cup"] .longue{margin-top:clamp(36px,5vw,72px)}
+[data-univers="summer-cup"] .wa input:not([type=checkbox]),[data-univers="summer-cup"] .wa textarea{background:#fff}
 [data-univers="summer-cup"] main .btn.second{color:var(--bleu)}[data-univers="summer-cup"] main .btn.second:hover{background:var(--nuit);border-color:var(--nuit);color:#fff}
 body[data-univers="summer-cup"] .inscrire-mobile{display:none}
 .tournoi h3{margin:0}.tournoi fieldset{border:0;margin:14px 0 0;padding:0;min-width:0}.tournoi legend{padding:0 0 10px;font:700 clamp(26px,2.6vw,34px)/1.15 var(--titre)}.tournoi h3{font:700 clamp(26px,2.6vw,34px)/1.15 var(--titre)}
 .equipe{border-top:2px solid var(--encre)}.equipe:last-child{border-bottom:2px solid var(--encre)}
-.wa .coche{display:flex;align-items:center;gap:18px;padding:14px 2px;cursor:pointer}.wa .coche input{flex:none;width:30px;height:30px;min-height:0;margin:0;padding:0;accent-color:var(--bleu)}.coche b{min-width:2.6ch;font:700 clamp(32px,3.6vw,44px)/1 var(--titre);color:var(--bleu)}.coche span{font-weight:500}
+.wa .coche{display:flex;align-items:center;gap:18px;padding:14px 2px;cursor:pointer}.wa .coche input{flex:none;width:30px;height:30px;min-height:0;margin:0;padding:0;accent-color:var(--bleu)}.coche b{min-width:2.6ch;font:900 clamp(34px,3.8vw,48px)/1 var(--decoupe);color:var(--bleu)}.coche span{font-weight:500}
 .educateur:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;padding:2px 0 22px 48px}
 .recap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;margin:0;max-width:none}.recap b{font:700 28px/1.2 var(--titre)}
 .wa [aria-invalid=true]{border-color:#C0262D}.erreur{color:#A81E25;font-weight:600;margin:0}
@@ -17,6 +27,6 @@ body[data-univers="summer-cup"] .inscrire-mobile{display:none}
 @media(max-width:760px){.educateur:not([hidden]){grid-template-columns:minmax(0,1fr);padding-left:0}.envoi .btn{width:100%;text-align:center}.summer .actions .btn{width:100%;text-align:center}}
 .f4-5{aspect-ratio:4/5}.portraits-summer{margin-top:clamp(32px,4vw,56px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,28px)}.portraits-summer .photo,.galerie-summer .photo,.sites .photo{margin:0}
 .galerie-summer{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.4vw,18px)}
-.sites{display:grid;grid-template-columns:1fr 1fr;gap:40px clamp(20px,3vw,44px)}.sites section{min-width:0}.sites h3{margin:0 0 12px;font:700 clamp(38px,4.4vw,58px)/1.05 var(--titre);color:var(--bleu)}.sites .champs{margin-top:10px}
-.jeu{list-style:none;margin:0 0 18px;padding:0}.jeu li{margin:0;font:700 clamp(30px,3.6vw,46px)/1.2 var(--titre);color:var(--bleu)}
+.sites{display:grid;grid-template-columns:1fr 1fr;gap:40px clamp(20px,3vw,44px)}.sites section{min-width:0}.sites h3{margin:0 0 12px;font:900 clamp(38px,4.4vw,58px)/1.05 var(--decoupe);color:var(--bleu)}.sites .champs{margin-top:10px}
+.jeu{list-style:none;margin:0 0 18px;padding:0}.jeu li{margin:0 0 10px;width:fit-content;padding:4px 20px 8px;background:var(--jaune);font:900 clamp(34px,4.4vw,60px)/1.1 var(--decoupe);color:var(--bleu)}.jeu li:nth-child(even){margin-left:clamp(14px,4vw,60px)}
 @media(max-width:760px){.sites{grid-template-columns:minmax(0,1fr)}}

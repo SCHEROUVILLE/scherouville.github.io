@@ -1,4 +1,6 @@
 /* Le site du club. Une seule famille de lettres (Barlow Condensed), le bleu du club, le blanc et les châteaux d'eau. */
+@font-face{font-family:"Londrina Solid";font-weight:400;font-display:swap;src:url(../polices/londrina-solid-latin-400-normal.woff2)}
+@font-face{font-family:"Londrina Solid";font-weight:900;font-display:swap;src:url(../polices/londrina-solid-latin-900-normal.woff2)}
 @font-face{font-family:"Lamine Main";font-display:swap;src:url(../polices/lamine-main.woff2)}
 @font-face{font-family:"Barlow Condensed";font-weight:400;font-display:swap;src:url(../polices/barlow-condensed-latin-400-normal.woff2)}
 @font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(../polices/barlow-condensed-latin-500-normal.woff2)}
@@ -315,3 +317,5 @@ h1,.tete h1,.article h1{line-height:1.12}
 @media(max-width:760px){.frise li,.frise li:not(:has(figure)){grid-template-columns:minmax(0,1fr);grid-template-rows:none}.frise figure,.frise li:not(:has(figure)) p{grid-column:1;grid-row:auto}.frise figure{margin-top:18px}.frise li:not(:has(figure)) p{margin-top:12px}
 .rangee{flex-wrap:wrap}.rangee .archive{flex:1 1 100%}.rangee.n3 .archive:not(:last-child){flex:var(--r) 1 0}}
 .piege{position:absolute;left:-9999px}.etat:empty{display:none}.etat{font-weight:600;color:var(--bleu);max-width:none}
+
+.affiches .ev-summer-cup a{background:#FFC814;color:var(--bleu);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}.affiches .ev-summer-cup img{position:static;width:min(78%,360px);height:auto;object-fit:contain}.affiches .ev-summer-cup i{color:var(--bleu);font-weight:700}
