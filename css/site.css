@@ -282,3 +282,13 @@ h1,.tete h1,.article h1{line-height:1.12}
 .serie .differe button::after{content:"";position:absolute;left:28px;bottom:18px;z-index:2;border-style:solid;border-width:14px 0 14px 23px;border-color:transparent transparent transparent #fff}.serie .differe button:hover::before{background-color:var(--nuit)}
 .serie figcaption{padding-top:12px;display:grid;gap:2px}.serie figcaption b{font:700 clamp(22px,2.4vw,32px)/1.2 var(--titre)}
 @media(max-width:760px){.mur{grid-template-columns:repeat(2,minmax(0,1fr))}.serie{grid-template-columns:minmax(0,1fr)}.comptes a{padding-block:10px 12px}.comptes span{font-size:16px}.nos-comptes{gap:14px}.nos-comptes a{font-size:16px}}
+
+/* Quelle catégorie ? */
+.trouver{display:grid;gap:18px;justify-items:center;text-align:center}.trouver label{display:grid;gap:8px;font-weight:600}.trouver select{min-height:60px;min-width:260px;border:2px solid var(--bleu);background:#fff;color:var(--encre);padding:8px 16px;font:700 28px/1.2 var(--titre);cursor:pointer}
+.reponse:empty{display:none}.reponse p{margin:0 auto 12px}.categorie-trouvee{font:700 clamp(84px,12vw,150px)/1 var(--titre);color:var(--bleu);margin-bottom:4px!important}
+.quelle-categorie>h2{margin-bottom:22px}
+.chapeau{font-size:clamp(21px,2vw,26px);max-width:44ch;margin:clamp(28px,4vw,52px) 0}.chapeau p{margin:0 0 8px}.partie .photo{margin:0 0 20px}.partie h3{margin:22px 0 4px}
+.grand-chiffre{max-width:none;margin:0 0 10px;font-size:clamp(19px,1.8vw,23px)}.grand-chiffre b{display:block;font:700 clamp(64px,10vw,128px)/1 var(--titre);color:var(--bleu)}
+.soutiens-liste{margin:0}.soutiens-liste div{display:grid;grid-template-columns:minmax(110px,190px) 1fr;gap:20px;align-items:baseline;padding:10px 0 12px;border-top:2px solid var(--encre)}.soutiens-liste div:last-child{border-bottom:2px solid var(--encre)}.soutiens-liste dt{font:700 clamp(30px,3.4vw,46px)/1.1 var(--titre);color:var(--bleu)}.soutiens-liste dd{margin:0}
+.quelle-categorie>h2{color:var(--bleu);text-transform:uppercase;font-size:clamp(32px,3.6vw,50px)}
+.soutiens-liste div:first-child{border-top:0;padding-top:0}

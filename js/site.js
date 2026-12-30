@@ -73,4 +73,12 @@
       }
     });
   });
+  // Quelle catégorie ? L'année choisie affiche la réponse et remplit le formulaire d'inscription.
+  document.querySelectorAll('.trouver').forEach(d => d.querySelector('select').addEventListener('change', ev => {
+    const m = [...d.querySelectorAll('template')].find(x => x.dataset.annees.split(' ').includes(ev.target.value)), r = d.querySelector('.reponse');
+    r.replaceChildren(...(m ? [m.content.cloneNode(true)] : []));
+    try { sessionStorage.setItem('sch-annee', ev.target.value); } catch {}
+    document.querySelectorAll('[data-nom="Année de naissance"]').forEach(x => { x.value = ev.target.value; });
+  }));
+  try { const a = sessionStorage.getItem('sch-annee'); if (a) document.querySelectorAll('[data-nom="Année de naissance"]').forEach(x => { x.value ||= a; }); } catch {}
 }
