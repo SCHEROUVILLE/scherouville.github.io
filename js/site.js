@@ -28,7 +28,11 @@
   // Formulaires : prépare le message WhatsApp, le visiteur l'envoie lui-même.
   document.querySelectorAll('form.wa:not(.tournoi)').forEach(f => f.addEventListener('submit', ev => {
     ev.preventDefault();
-    const t = ['*' + f.dataset.titre + '*', ...[...f.querySelectorAll('[data-nom]')].filter(x => x.value.trim()).map(x => x.dataset.nom.replace(/ ?\?$/, '') + ' : ' + x.value.trim())].join('\n');
+    const M = JSON.parse(f.dataset.message), rep = Object.fromEntries([...f.querySelectorAll('[data-nom]')].map(x => [x.dataset.nom, x.value.trim()]));
+    // Catégorie de la saison en cours, qui commence en juillet : né en 2019, U8 en 2026-2027.
+    const auj = new Date(), age = auj.getFullYear() + (auj.getMonth() > 5) - rep['Année de naissance']; rep.categorie = age >= 6 && age <= 18 ? ` (U${age} cette saison)` : '';
+    const mettre = (k, x) => k.includes('téléphone') && /^0\d{9}$/.test(x.replace(/[\s.-]/g, '')) ? x.replace(/[\s.-]/g, '').replace(/(..)(?=.)/g, '$1 ') : k.startsWith('Déjà') ? M.reponses[x] || '' : x;
+    const t = M.lignes.filter(l => !/^\{[^}]+\}$/.test(l) || rep[l.slice(1, -1)]).map(l => l.replace(/\{([^}]+)\}/g, (_, k) => mettre(k, rep[k] || ''))).join('\n').replace(/\n{3,}/g, '\n\n');
     const a = document.createElement('a'); a.href = 'https://wa.me/' + f.dataset.wa + '?text=' + encodeURIComponent(t); a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove();
   }));
   // Inscription à un tournoi : le visiteur envoie lui-même l'e-mail ou le message WhatsApp préparé ici.
