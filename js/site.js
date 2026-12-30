@@ -81,4 +81,17 @@
     document.querySelectorAll('[data-nom="Année de naissance"]').forEach(x => { x.value = ev.target.value; });
   }));
   try { const a = sessionStorage.getItem('sch-annee'); if (a) document.querySelectorAll('[data-nom="Année de naissance"]').forEach(x => { x.value ||= a; }); } catch {}
+  // Album : une photo s'agrandit au clic, avec précédente et suivante (boutons, flèches du clavier ou glissement).
+  document.querySelectorAll('.album').forEach(al => {
+    const page = al.parentElement, liens = [...page.querySelectorAll('.archive')];
+    const d = document.createElement('dialog'); d.className = 'visionneuse'; d.setAttribute('aria-label', 'Photos du club');
+    d.innerHTML = '<img alt=""><button type="button" class="fermer">Fermer</button><button type="button" class="avant">Précédente</button><p class="rang" aria-live="polite"></p><button type="button" class="apres">Suivante</button>';
+    page.append(d); let n = 0, x0 = null; const im = d.querySelector('img');
+    const voir = k => { n = (k + liens.length) % liens.length; im.src = liens[n].href; im.alt = liens[n].querySelector('img').alt; d.querySelector('.rang').textContent = (n + 1) + ' / ' + liens.length; };
+    liens.forEach((a, k) => a.addEventListener('click', ev => { if (ev.ctrlKey || ev.metaKey) return; ev.preventDefault(); voir(k); d.showModal(); }));
+    d.querySelector('.fermer').onclick = () => d.close(); d.querySelector('.avant').onclick = () => voir(n - 1); d.querySelector('.apres').onclick = () => voir(n + 1);
+    d.addEventListener('keydown', ev => { if (ev.key === 'ArrowLeft') voir(n - 1); if (ev.key === 'ArrowRight') voir(n + 1); });
+    d.addEventListener('touchstart', ev => { x0 = ev.touches.length === 1 ? ev.touches[0].clientX : null; }, { passive: true });
+    d.addEventListener('touchend', ev => { if (x0 === null) return; const dx = ev.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) voir(n + (dx < 0 ? 1 : -1)); });
+  });
 }
