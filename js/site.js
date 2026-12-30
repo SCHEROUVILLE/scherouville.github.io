@@ -33,6 +33,9 @@
     const auj = new Date(), age = auj.getFullYear() + (auj.getMonth() > 5) - rep['Année de naissance']; rep.categorie = age >= 6 && age <= 18 ? ` (U${age} cette saison)` : '';
     const mettre = (k, x) => k.includes('téléphone') && /^0\d{9}$/.test(x.replace(/[\s.-]/g, '')) ? x.replace(/[\s.-]/g, '').replace(/(..)(?=.)/g, '$1 ') : k.startsWith('Déjà') ? M.reponses[x] || '' : x;
     const t = M.lignes.filter(l => { const k = [...l.matchAll(/\{([^}]+)\}/g)]; return k.length !== 1 || rep[k[0][1]]; }).map(l => l.replace(/\{([^}]+)\}/g, (_, k) => mettre(k, rep[k] || ''))).join('\n').replace(/\n{3,}/g, '\n\n');
+    const n = f.querySelector('[data-nom="Votre année de naissance"]');
+    if (n && auj.getFullYear() - n.value < 18) { n.setCustomValidity('Ce formulaire est réservé aux 18 ans et plus. Pour un plus jeune, utilisez « Inscrire mon enfant ».'); n.reportValidity(); n.addEventListener('input', () => n.setCustomValidity(''), { once: true }); return; }
+    if (f.dataset.wa.includes('@')) { location.href = `mailto:${f.dataset.wa}?subject=${encodeURIComponent('Inscription seniors et vétérans - ' + rep['Votre prénom'] + ' ' + rep['Votre nom'])}&body=${encodeURIComponent(t.replace(/\n/g, '\r\n'))}`; return; }
     const a = document.createElement('a'); a.href = 'https://wa.me/' + f.dataset.wa + '?text=' + encodeURIComponent(t); a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove();
     // Inscription : la demande est aussi notée dans le fichier du club (Google Sheets).
     if (!f.dataset.fichier) return;

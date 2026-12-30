@@ -319,3 +319,13 @@ h1,.tete h1,.article h1{line-height:1.12}
 .piege{position:absolute;left:-9999px}.etat:empty{display:none}.etat{font-weight:600;color:var(--bleu);max-width:none}
 
 .affiches .ev-summer-cup a{background:#FFC814;color:var(--bleu);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}.affiches .ev-summer-cup img{position:static;width:min(78%,360px);height:auto;object-fit:contain}.affiches .ev-summer-cup i{color:var(--bleu);font-weight:700}
+
+/* Convocations */
+.convocations,.espace,.resultat{display:grid;gap:28px}.espace,.resultat{gap:clamp(36px,5vw,60px)}.convocations [hidden]{display:none}.convocations h2{color:var(--bleu);text-transform:uppercase}.entree{max-width:520px}
+.convocation{border-top:2px solid var(--encre);padding-top:22px;display:grid;gap:16px}.convocation h3{font-size:clamp(30px,3.4vw,42px);font-weight:700}.convocation h3 span{display:block;color:var(--bleu);margin-bottom:6px}.convocation h3 span::first-letter{text-transform:uppercase}.convocation h4{font-size:22px;margin:0}
+.espace section{display:grid;gap:20px}.convoques{columns:3;column-gap:32px;font-size:22px}.convoques li{break-inside:avoid;padding:5px 0}.gestes{display:flex;flex-wrap:wrap;gap:12px;align-items:center;max-width:none}.gestes .btn{cursor:pointer;font-size:20px}
+.qui{display:flex;justify-content:space-between;align-items:center;gap:20px}.qui p{font-weight:600}.lien{background:none;border:0;padding:10px 0;min-height:44px;font:600 20px/1.2 var(--texte);color:var(--bleu);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.joueurs{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 24px}.joueurs legend{font-weight:600;padding:0 0 8px}.wa .joueurs label{display:flex;align-items:center;gap:12px;min-height:48px;border-top:1px solid var(--filet);font-weight:500;cursor:pointer}.wa .joueurs input{width:24px;min-height:24px;height:24px;flex:none;padding:0;accent-color:var(--bleu)}
+.convocations button:disabled{opacity:.5;cursor:wait}
+@media(max-width:760px){.convoques{columns:2}.gestes .btn{flex:1 1 100%;text-align:center}}
+.essai{border-left:6px solid #FFC814;padding:12px 18px;max-width:none}
