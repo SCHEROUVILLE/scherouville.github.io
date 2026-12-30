@@ -292,3 +292,10 @@ h1,.tete h1,.article h1{line-height:1.12}
 .soutiens-liste{margin:0}.soutiens-liste div{display:grid;grid-template-columns:minmax(110px,190px) 1fr;gap:20px;align-items:baseline;padding:10px 0 12px;border-top:2px solid var(--encre)}.soutiens-liste div:last-child{border-bottom:2px solid var(--encre)}.soutiens-liste dt{font:700 clamp(30px,3.4vw,46px)/1.1 var(--titre);color:var(--bleu)}.soutiens-liste dd{margin:0}
 .quelle-categorie>h2{color:var(--bleu);text-transform:uppercase;font-size:clamp(32px,3.6vw,50px)}
 .soutiens-liste div:first-child{border-top:0;padding-top:0}
+
+/* Téléphone : fond de ciel plus léger, liens faciles à toucher, une équipe par ligne */
+@media(max-width:760px){:root{--fond:url(../medias/ciel/nuages-fond-mobile.webp)}
+.site-pied li,.site-pied li:first-child{padding:0}.site-pied li a,.site-pied .cadre p a,.site-pied dd a,.legal a{display:inline-flex;align-items:center;min-height:44px}
+.bandeau a{display:inline-flex;align-items:center;min-height:38px}.fil a{display:inline-flex;align-items:center;min-height:40px}
+.categorie .equipes{flex-direction:column;gap:6px!important}}
+@media(max-width:760px){.site-pied .champs>div{align-items:center}}
