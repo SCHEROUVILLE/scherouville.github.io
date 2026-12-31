@@ -31,6 +31,7 @@
     const feuille = c => { const ou = c.lieu === 'Au club' ? z.dataset.club : c.adresse;
       return h('article', { class: 'feuille' }, h('p', { class: 'quand' }, Maj(jour(c.date))), h('dl', { class: 'resume' }, ...[['Match', `Contre ${c.adversaire}, ${c.terrain === 'Domicile' ? 'à domicile' : "à l'extérieur"}`], ['Rendez-vous', `${hr(c.rdv)}, ${c.lieu === 'Au club' ? 'au club' : 'sur place'}`], ['Adresse', h('a', { href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ou), target: '_blank', rel: 'noopener' }, ou)]].map(([t, v]) => h('div', {}, h('dt', {}, t), h('dd', {}, v)))), h('h3', {}, `Joueurs convoqués (${c.joueurs.length})`), h('ol', {}, c.joueurs.map(j => h('li', {}, j)))); };
     const demander = async code => { const r = await appel({ action: 'voir', code });
+      const x = r.ok && z.dataset.exemple && JSON.parse(z.dataset.exemple); if (x && x.categorie === r.categorie && !r.convocations.some(c => c.equipe === x.equipe)) r.convocations.push({ ...x, date: samedi() });
       if (r.ok) { recues[r.categorie] = r; codes = codes.filter(x => x.nom !== r.categorie && x.code !== code).concat({ code, nom: r.categorie }); ranger(); } else if (r.inconnu) { codes = codes.filter(x => x.code !== code); ranger(); }
       return r; };
     const equipesDe = c => [...new Set([...(recues[c]?.equipes || EQ[c] || []), ...(recues[c]?.convocations || []).map(x => x.equipe)])], de = q => (recues[ici.c]?.convocations || []).filter(x => x.equipe === q);
