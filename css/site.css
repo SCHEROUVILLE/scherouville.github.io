@@ -395,7 +395,7 @@ body:has(.conv:not([hidden],[hidden] *)) .inscrire-mobile{display:none}
 
 /* Buvette : photos de plats sur les bleus du club */
 .buv-tete{position:relative;margin:0 calc(50% - 50vw);background:#2C5BA4;color:#fff;overflow:hidden;height:clamp(420px,42vw,640px)}
-.buv-tete>img{position:absolute;right:max(-40px,calc(50vw - 860px));bottom:0;height:100%;width:auto;max-width:none}
+.buv-tete>img{position:absolute;right:max(0px,calc(50vw - 860px));bottom:0;height:100%;width:auto;max-width:none}
 .buv-titre{position:relative;z-index:1;height:100%;width:min(1160px,100% - 48px);margin:0 auto;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px}
 .buv-titre h1{margin:0;color:#fff;font-size:clamp(60px,8.4vw,128px);line-height:.9;text-transform:uppercase;text-align:left}.buv-titre h1 span{display:block}.buv-titre p{margin:0;font-size:clamp(21px,2vw,28px);font-weight:500}
 .buv-titre .btn.clair{background:#fff;color:var(--bleu);border-color:#fff}
