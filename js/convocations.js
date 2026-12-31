@@ -20,27 +20,46 @@
   const zone = (type, a = {}, v = '') => { const x = h('input', { type, class: 'z', ...a }); x.value = v; return x; }, choisir = (l, v, a = {}) => h('select', { class: 'z', ...a }, l.map(o => { const [k, t] = Array.isArray(o) ? o : [o, o]; return h('option', { value: k, selected: k === v }, t); }));
   const champ = (t, el, cl = '') => h('label', { class: 'ch ' + cl }, h('span', {}, t), el);
 
-  // Onglet Convocations : familles et joueurs. Le lien donné par l'éducateur contient le code de la catégorie, l'appareil le retient.
+  // Lien direct : #CODE ouvre les équipes de la catégorie, #CODE-junior-marot ouvre l'équipe.
+  const LIEN = /^#([A-Z0-9]{8})(?:-([a-z0-9-]+))?$/, bref = q => q.replace(/^U\d+ /, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+  // Onglet Convocations, côté familles : la catégorie, puis l'équipe, puis la convocation. Les noms des enfants ne s'affichent qu'avec le lien ou le code donné par l'éducateur, retenu ensuite sur l'appareil.
   document.querySelectorAll('[data-familles]').forEach(z => {
-    const api = z.dataset.api, appel = appelVers(api), K = api ? 'sch-codes' : 'sch-codes-essai', note = h('p', { class: 'etat', role: 'status' }), corps = h('div');
-    let codes = [], actuel, tour = 0; try { codes = JSON.parse(lire(K)) || []; } catch {}
-    const ranger = () => garder(K, codes.length ? JSON.stringify(codes) : null), dire = (t, g = '') => { note.textContent = t; note.className = 'etat ' + g; };
+    const api = z.dataset.api, bientot = 'bientot' in z.dataset, appel = bientot ? null : appelVers(api), K = api ? 'sch-codes' : 'sch-codes-essai', EQ = JSON.parse(z.dataset.equipes), note = h('p', { class: 'etat', role: 'status' }), corps = h('div');
+    let codes = [], recues = {}, ici = {}, tour = 0; try { codes = JSON.parse(lire(K)) || []; } catch {}
+    const ranger = () => garder(K, codes.length ? JSON.stringify(codes) : null), dire = (t, g = '') => { note.textContent = t; note.className = 'etat ' + g; }, codeDe = c => codes.find(x => x.nom === c)?.code;
     const feuille = c => { const ou = c.lieu === 'Au club' ? z.dataset.club : c.adresse;
-      return h('article', { class: 'feuille' }, h('h3', {}, c.equipe), h('p', {}, h('b', {}, Maj(jour(c.date))), `, contre ${c.adversaire}, ${c.terrain === 'Domicile' ? 'à domicile' : "à l'extérieur"}`), h('p', {}, h('b', {}, `Rendez-vous à ${hr(c.rdv)} ${c.lieu === 'Au club' ? 'au club' : 'sur place'}`), ` : ${ou} (`, h('a', { href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ou), target: '_blank', rel: 'noopener' }, 'itinéraire'), ')'), h('ol', {}, c.joueurs.map(j => h('li', {}, j)))); };
-    const saisie = () => { const i = zone('text', { required: true, autocomplete: 'off', autocapitalize: 'characters', maxlength: 12 });
-      corps.replaceChildren(h('form', { class: 'conv-connexion', onsubmit: ev => { ev.preventDefault(); voir(i.value.toUpperCase().replace(/[^A-Z0-9]/g, '')); } }, h('p', {}, "Ouvrez le lien donné par l'éducateur, ou entrez le code de la catégorie. Il est ensuite retenu sur cet appareil."), champ('Code de la catégorie', i), ok('Voir les convocations'), codes.length > 0 && lien('Annuler', () => voir(codes[0].code)))); };
-    const voir = async (code, doux) => {
-      const n = ++tour; if (!doux) dire('Chargement…'); const r = await appel({ action: 'voir', code }); if (n !== tour) return;
-      if (!r.ok) { if (doux) return; if (r.inconnu) { codes = codes.filter(x => x.code !== code); ranger(); } dire(r.message, 'faux'); return saisie(); }
-      dire(''); actuel = code; codes = codes.filter(x => x.code === code || x.nom !== r.categorie); const deja = codes.find(x => x.code === code); deja ? deja.nom = r.categorie : codes.push({ code, nom: r.categorie }); ranger();
-      corps.replaceChildren(h('div', { class: 'conv-menu' }, codes.map(x => h('button', { type: 'button', 'aria-current': x.code === code ? 'true' : null, onclick: () => voir(x.code) }, x.nom))), ...(r.convocations.length ? r.convocations.map(feuille) : [h('p', {}, `Aucune convocation ${r.categorie} pour le moment.`)]),
-        h('p', { class: 'conv-suite' }, lien('Ajouter une catégorie', () => { tour++; actuel = null; saisie(); }), lien('Retirer ' + r.categorie, () => { codes = codes.filter(x => x.code !== code); ranger(); actuel = null; codes.length ? voir(codes[0].code) : saisie(); })));
+      return h('article', { class: 'feuille' }, h('p', { class: 'quand' }, Maj(jour(c.date))), h('dl', { class: 'resume' }, ...[['Match', `Contre ${c.adversaire}, ${c.terrain === 'Domicile' ? 'à domicile' : "à l'extérieur"}`], ['Rendez-vous', `${hr(c.rdv)}, ${c.lieu === 'Au club' ? 'au club' : 'sur place'}`], ['Adresse', h('a', { href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ou), target: '_blank', rel: 'noopener' }, ou)]].map(([t, v]) => h('div', {}, h('dt', {}, t), h('dd', {}, v)))), h('h3', {}, `Joueurs convoqués (${c.joueurs.length})`), h('ol', {}, c.joueurs.map(j => h('li', {}, j)))); };
+    const demander = async code => { const r = await appel({ action: 'voir', code });
+      if (r.ok) { recues[r.categorie] = r; codes = codes.filter(x => x.nom !== r.categorie && x.code !== code).concat({ code, nom: r.categorie }); ranger(); } else if (r.inconnu) { codes = codes.filter(x => x.code !== code); ranger(); }
+      return r; };
+    const equipesDe = c => [...new Set([...(recues[c]?.equipes || EQ[c] || []), ...(recues[c]?.convocations || []).map(x => x.equipe)])], de = q => (recues[ici.c]?.convocations || []).filter(x => x.equipe === q);
+    const retour = (t, etat) => h('button', { type: 'button', class: 'lien retour-conv', onclick: () => aller(etat) }, '‹ ' + t);
+    const poser = (...x) => { corps.replaceChildren(...x.filter(Boolean)); };
+    const vues = {
+      categories: () => poser(h('h2', { class: 'question' }, 'Dans quelle catégorie joue votre enfant ?'), h('div', { class: 'conv-cats' }, Object.keys(EQ).map(c => h('button', { type: 'button', onclick: () => aller({ c }) }, c)))),
+      equipes: () => { const l = equipesDe(ici.c), su = !!recues[ici.c];
+        poser(retour('Toutes les catégories', {}), h('h2', { class: 'question' }, `Quelle équipe ${ici.c} ?`), l.length ? h('div', { class: 'conv-equipes' }, l.map(q => { const v = de(q)[0]; return h('button', { type: 'button', class: v ? 'prete' : null, onclick: () => aller({ c: ici.c, q }) }, h('b', {}, q), su && h('span', {}, v ? `${Maj(court(v.date))}, ${hr(v.rdv)}` : 'Pas encore en ligne')); })) : h('p', {}, "Aucune équipe pour cette catégorie dans l'essai. Ouvrez U11 ou U13."),
+          codeDe(ici.c) && h('p', { class: 'conv-suite' }, lien(`Oublier les ${ici.c} sur cet appareil`, () => { codes = codes.filter(x => x.nom !== ici.c); delete recues[ici.c]; ranger(); aller({}); }))); },
+      equipe: () => { const l = de(ici.q), tete = [retour(`Équipes ${ici.c}`, { c: ici.c }), h('h2', { class: 'question' }, ici.q)];
+        if (bientot) return poser(...tete, h('p', {}, 'Les convocations de cette équipe seront bientôt affichées ici.'));
+        if (!recues[ici.c]) { const i = zone('text', { required: true, autocomplete: 'off', autocapitalize: 'characters', maxlength: 12 });
+          return poser(...tete, h('form', { class: 'conv-connexion', onsubmit: async ev => { ev.preventDefault(); dire('Un instant…'); const r = await demander(i.value.toUpperCase().replace(/[^A-Z0-9]/g, '')); if (!r.ok) return dire(r.message, 'faux'); if (r.categorie === ici.c) { dire(''); return rendre(); } aller({ c: r.categorie }); dire(`Ce code est celui des ${r.categorie}.`); } }, h('p', {}, `La liste des enfants est réservée aux familles. Ouvrez le lien envoyé par l'éducateur, ou entrez le code des ${ici.c}. Une seule fois suffit sur cet appareil.`), champ(`Code des ${ici.c}`, i), ok('Voir la convocation'))); }
+        poser(...tete, ...(l.length ? l.map(feuille) : [h('p', {}, "Pas encore de convocation en ligne pour cette équipe.")])); },
     };
-    z.replaceChildren(note, corps); z.voir = voir;
-    const duLien = () => { const c = location.hash.slice(1); if (!api || !/^[A-Z0-9]{8}$/.test(c)) return false; voir(c); return true; };
-    addEventListener('hashchange', duLien); if (!duLien()) codes.length ? voir(codes[0].code) : saisie();
+    const rendre = () => vues[ici.q ? 'equipe' : ici.c ? 'equipes' : 'categories']();
+    // Chaque écran a sa place dans l'historique : le bouton retour du téléphone fonctionne.
+    const ouvrir = async (etat, doux) => { const n = ++tour; ici = { ...etat }; if (!doux) dire(''); const code = ici.c && !bientot && codeDe(ici.c);
+      if (code && !recues[ici.c]) { poser(); dire('Un instant…'); const r = await demander(code); if (n !== tour) return; dire(r.ok || r.inconnu ? '' : r.message, 'faux'); }
+      rendre(); if (code && doux === undefined) demander(code).then(r => { if (r.ok && n === tour) rendre(); }); };
+    const aller = etat => { history.pushState({ conv: etat }, ''); ouvrir(etat); const y = z.getBoundingClientRect().top; if (y < 90) z.scrollIntoView(); };
+    const parCode = async (code, court) => { const n = ++tour; dire('Un instant…'); const r = await demander(code); if (n !== tour) return; if (!r.ok) { await ouvrir({}); return dire(r.message, 'faux'); } const q = court && equipesDe(r.categorie).find(x => bref(x) === court); ouvrir(q ? { c: r.categorie, q } : { c: r.categorie }, true); dire(''); };
+    z.replaceChildren(note, corps); z.voir = parCode; z.debut = () => ouvrir({});
+    const duLien = () => { const m = api && location.hash.match(LIEN); if (!m) return false; parCode(m[1], m[2]); return true; };
+    addEventListener('hashchange', duLien); addEventListener('popstate', ev => { if (ev.state?.conv) ouvrir(ev.state.conv); else if (!duLien()) ouvrir({}); });
+    if (!duLien()) ouvrir(history.state?.conv || {});
     // Une page laissée ouverte se met à jour quand on y revient.
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && actuel) voir(actuel, true); });
+    document.addEventListener('visibilitychange', () => { const code = !document.hidden && ici.c && recues[ici.c] && codeDe(ici.c), n = tour; if (code) demander(code).then(r => { if (r.ok && n === tour) rendre(); }); });
   });
 
   // Espace des éducateurs
@@ -114,8 +133,12 @@
       if (C.etape === 2) return h('div', {}, tete, h('p', { class: 'consigne' }, `Le match de ${court1(C.equipe)}.`), f, C.id && h('p', { class: 'conv-suite' }, (g => { const normal = () => g.replaceChildren(lien('Supprimer cette convocation', () => g.replaceChildren('Retirer du site ? ', lien('Oui, supprimer', async () => { const r = await faire({ action: 'supprimer', categorie: E.categorie, id: C.id }); if (r.ok) { E = r; delete brouillons[C.k]; C = null; montrer(); dire('Convocation retirée du site.'); haut(); } }), lien('Non', normal)))); normal(); return g; })(h('span'))));
       const c = C.fait, w = lundi(c.date), reste = E.equipes.filter(q => !E.convocations.some(x => x.equipe === q && lundi(x.date) === w));
       return h('div', { class: 'conv-fini' }, h('h2', { class: 'question' }, `${c.equipe} : c'est en ligne.`), h('p', {}, `${Maj(jour(c.date))}, contre ${c.adversaire}. Rendez-vous à ${hr(c.rdv)} ${c.lieu === 'Au club' ? 'au club' : 'sur place'}. ${nb(c.joueurs.length)}.`), h('p', {}, reste.length ? `Il reste ${reste.length} ${reste.length > 1 ? 'équipes' : 'équipe'} à préparer ce week-end.` : 'Toutes vos équipes sont prêtes pour ce week-end.'),
+        partage(c.equipe),
         h('p', { class: 'conv-suite' }, reste.length > 0 && h('button', { type: 'button', class: 'ok', onclick: () => { date = decaler(w, 5); ouvrir(reste[0]); } }, 'Composer ' + reste[0]), ' ', lien('Voir toutes les équipes', quitter)));
     };
+    // Le lien de l'équipe ouvre directement sa convocation. Il ne change pas d'une semaine à l'autre. WhatsApp s'ouvre, l'éducateur choisit son groupe et envoie.
+    const copier = u => h('button', { type: 'button', class: 'lien', onclick: async ev => { const b = ev.currentTarget; try { await navigator.clipboard.writeText(u); b.textContent = 'Lien copié'; } catch { prompt('Copiez ce lien', u); } } }, 'Copier le lien');
+    const partage = q => { const u = z.dataset.lien + '#' + E.code + '-' + bref(q); return h('p', { class: 'partage' }, h('a', { class: 'ok', target: '_blank', rel: 'noopener', href: 'https://wa.me/?text=' + encodeURIComponent(`Convocation ${q} : ${u}`) }, 'Envoyer le lien sur WhatsApp'), copier(u)); };
     const coller = (action, clef, titre, aide, valeur, rows, fait) => { const t = h('textarea', { class: 'z', rows, spellcheck: 'false' }); t.value = valeur;
       return h('form', { class: 'conv-liste', onsubmit: async ev => { ev.preventDefault(); const r = await faire({ action, categorie: E.categorie, [clef]: clef === 'texte' ? t.value : t.value.split('\n') }); if (r.ok) { E = r; brouillons = {}; montrer(); dire(fait(r)); } } }, h('div', { class: 'conv-form' }, choixCategorie()), champ(titre, t), h('p', {}, aide), ok('Enregistrer')); };
     const pages = {
@@ -123,8 +146,9 @@
       Joueurs: () => coller('joueurs', 'texte', `Nom, prénom, numéro de licence (${E.joueurs.length})`, 'Collez ici les colonnes de votre fichier Excel ou de Footclubs, un joueur par ligne. La liste remplace la précédente.', E.joueurs.map(j => [j.nom, j.prenom, j.licence].join('\t')).join('\n'), 16, r => `${nb(r.joueurs.length)} ${r.categorie} dans la grille.` + (r.joueurs.some(j => !j.licence) ? ` Sans licence : ${r.joueurs.filter(j => !j.licence).map(j => j.nom).join(', ')}.` : '')),
       'Équipes': () => coller('equipes', 'equipes', `Équipes ${E.categorie}`, "Une équipe par ligne : catégorie, prénom et nom de l'éducateur.", E.equipes.join('\n'), 7, () => 'Équipes enregistrées.'),
       Familles: () => { const u = zone('text', { readonly: true, onfocus: ev => ev.target.select() }, z.dataset.lien + '#' + E.code);
-        return h('div', { class: 'conv-liste' }, h('div', { class: 'conv-form' }, choixCategorie()), h('p', {}, `Ce lien ouvre les convocations ${E.categorie} sur le site. Envoyez-le une fois aux familles, il reste le même.`), champ('Lien à copier', u), h('button', { type: 'button', class: 'ok', onclick: async ev => { const b = ev.currentTarget; try { await navigator.clipboard.writeText(u.value); b.textContent = 'Lien copié'; } catch { u.select(); b.textContent = 'Lien sélectionné, copiez-le'; } } }, 'Copier le lien'),
-          h('p', {}, "Si le lien circule en dehors du club : ", lien('créer un nouveau lien', async () => { const r = await faire({ action: 'nouveauCode', categorie: E.categorie }); if (r.ok) { E = r; montrer(); dire("Nouveau lien créé. L'ancien ne marche plus."); } }))); },
+        return h('div', { class: 'conv-liste' }, h('div', { class: 'conv-form' }, choixCategorie()), h('p', {}, "Envoyez à chaque groupe WhatsApp le lien de son équipe. Il ouvre directement la convocation et reste le même toute l'année."), ...E.equipes.map(q => h('div', { class: 'conv-lien' }, h('b', {}, q), partage(q))),
+          champ(`Lien pour toutes les équipes ${E.categorie}`, u), h('p', {}, copier(u.value)),
+          h('p', {}, "Si un lien circule en dehors du club : ", lien('créer de nouveaux liens', async () => { const r = await faire({ action: 'nouveauCode', categorie: E.categorie }); if (r.ok) { E = r; montrer(); dire("Nouveaux liens créés. Les anciens ne marchent plus."); } }))); },
       Compte: () => { const a = zone('password', { required: true, autocomplete: 'current-password' }), n = zone('password', { required: true, minlength: 10, autocomplete: 'new-password' });
         return h('form', { class: 'conv-connexion', onsubmit: async ev => { ev.preventDefault(); const r = await faire({ action: 'motDePasse', ancien: a.value, nouveau: n.value }); if (r.ok) { jeton = r.jeton; garder(K, jeton); montrer(); dire('Mot de passe changé.'); } } }, champ('Mot de passe actuel', a), champ('Nouveau mot de passe, 10 caractères minimum', n), ok('Changer')); },
     };
@@ -132,7 +156,7 @@
   });
 
   // Page d'essai : passer de l'éducateur aux familles, et tout remettre à zéro.
-  document.querySelectorAll('[data-vue]').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('[data-vue]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); const f = document.querySelector('[data-familles]'); document.querySelector('[data-espace]').hidden = b.dataset.vue !== 'espace'; f.hidden = b.dataset.vue !== 'familles'; if (!f.hidden && (f.dataset.code || !f.dataset.api)) f.voir(f.dataset.code || 'ESSAIU11'); }));
-  if (/^#[A-Z0-9]{8}$/.test(location.hash)) document.querySelector('[data-vue=familles]')?.click();
+  document.querySelectorAll('[data-vue]').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('[data-vue]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); const f = document.querySelector('[data-familles]'); document.querySelector('[data-espace]').hidden = b.dataset.vue !== 'espace'; f.hidden = b.dataset.vue !== 'familles'; if (!f.hidden) f.dataset.code ? f.voir(f.dataset.code) : !LIEN.test(location.hash) && f.debut(); }));
+  if (LIEN.test(location.hash)) document.querySelector('[data-vue=familles]')?.click();
   document.querySelector('.recommencer')?.addEventListener('click', () => { [DEMO, 'sch-espace-essai', 'sch-codes-essai'].forEach(k => garder(k)); location.reload(); });
 }

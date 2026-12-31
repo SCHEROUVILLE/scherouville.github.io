@@ -150,7 +150,7 @@
   });
 }
 
-// Les pôles : un seul pôle à l'écran, choisi par son onglet, par l'adresse (#u11) ou par la recherche. Sans JavaScript, tout reste affiché.
+// Nos équipes : un seul pôle à l'écran, choisi par son onglet, par l'adresse (#u11) ou par la recherche. Sans JavaScript, tout reste affiché.
 document.querySelectorAll('.outils-poles').forEach(o => {
   const poles = [...o.parentElement.querySelectorAll('[data-pole]')], onglets = [...o.querySelectorAll('nav a')], champ = o.querySelector('input'), rien = o.parentElement.querySelector('.rien');
   const plat = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), cartes = poles.flatMap(p => [...p.querySelectorAll('.carte-cat')].map(c => ({ c, p, t: plat(c.textContent) })));
