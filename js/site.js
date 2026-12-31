@@ -149,3 +149,21 @@
     son.addEventListener('click', () => { v.muted = !v.muted; if (!v.muted) { voulu = true; v.currentTime = 0; v.play().catch(() => {}); } });
   });
 }
+
+// Les pôles : un seul pôle à l'écran, choisi par son onglet, par l'adresse (#u11) ou par la recherche. Sans JavaScript, tout reste affiché.
+document.querySelectorAll('.outils-poles').forEach(o => {
+  const poles = [...o.parentElement.querySelectorAll('[data-pole]')], onglets = [...o.querySelectorAll('nav a')], champ = o.querySelector('input'), rien = o.parentElement.querySelector('.rien');
+  const plat = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), cartes = poles.flatMap(p => [...p.querySelectorAll('.carte-cat')].map(c => ({ c, p, t: plat(c.textContent) })));
+  let actuel = poles[0];
+  const ouvrir = p => { actuel = p; champ.value = ''; rien.textContent = ''; cartes.forEach(x => { x.c.hidden = false; }); poles.forEach((x, i) => { x.hidden = x !== p; x.classList.remove('trouve'); x === p ? onglets[i].setAttribute('aria-current', 'true') : onglets[i].removeAttribute('aria-current'); }); };
+  onglets.forEach((a, i) => a.addEventListener('click', ev => { ev.preventDefault(); ouvrir(poles[i]); history.replaceState(null, '', a.getAttribute('href')); }));
+  champ.addEventListener('input', () => {
+    const mots = plat(champ.value).split(/\s+/).filter(Boolean); if (!mots.length) return ouvrir(actuel);
+    // « U1 » ne doit pas perdre U10 pendant la frappe, mais « U6 » ne doit pas trouver U16.
+    let n = 0; cartes.forEach(x => { const oui = mots.every(m => (' ' + x.t.replace(/[^a-z0-9]+/g, ' ')).includes(' ' + m)); x.c.hidden = !oui; n += oui; });
+    poles.forEach(p => { p.hidden = !cartes.some(x => x.p === p && !x.c.hidden); p.classList.add('trouve'); }); onglets.forEach(a => a.removeAttribute('aria-current'));
+    rien.textContent = n ? '' : 'Aucun résultat pour « ' + champ.value.trim() + ' ».';
+  });
+  const adresse = () => { const x = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))), p = x && x.closest('[data-pole]'); if (!p || !poles.includes(p)) return false; ouvrir(p); if (x !== p) x.scrollIntoView(); return true; };
+  addEventListener('hashchange', adresse); if (!adresse()) ouvrir(poles[0]);
+});
