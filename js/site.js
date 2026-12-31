@@ -19,10 +19,15 @@
   // Le club en chiffres : chaque chiffre défile jusqu'à sa valeur quand il apparaît. Sans animation si le visiteur l'a demandé.
   if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
     const vu = new IntersectionObserver(l => l.forEach(x => { if (x.isIntersecting) { vu.unobserve(x.target); requestAnimationFrame(() => requestAnimationFrame(() => x.target.classList.add('lance'))); } }), { threshold: .4 });
-    document.querySelectorAll('.compteur').forEach(c => {
+    document.querySelectorAll('.compteur,.chiffre').forEach(c => {
       const n = c.textContent; c.setAttribute('role', 'img'); c.setAttribute('aria-label', n);
-      c.innerHTML = [...n].map((d, i) => `<i style="--fin:${20 + +d};--rang:${i}"><i>${Array.from({ length: 30 }, (_, k) => k % 10).join('<br>')}</i></i>`).join('');
+      c.innerHTML = [...n].map((d, i) => !/\d/.test(d) ? '<s>&nbsp;</s>' : `<i style="--fin:${20 + +d};--rang:${i}"><i>${Array.from({ length: 30 }, (_, k) => k % 10).join('<br>')}</i></i>`).join('');
       vu.observe(c);
+    });
+    // Challenge Passerelle : même défilement, avec les chiffres dessinés de la plaquette (il n'y a pas de 3 dans le lettrage).
+    document.querySelectorAll('.rouleau').forEach(c => {
+      [...c.children].forEach((col, i) => { const fin = col.querySelector('img'), suite = [...'012456789'].sort(() => Math.random() - .5), bande = document.createElement('i'); suite.forEach(d => { const x = fin.cloneNode(); x.src = fin.src.replace(/d\d\.svg/, `d${d}.svg`); bande.append(x); }); col.style.setProperty('--rang', i); col.append(bande); bande.append(fin); });
+      c.classList.add('pret'); vu.observe(c);
     });
   }
   // Formulaires : prépare le message WhatsApp, le visiteur l'envoie lui-même.
