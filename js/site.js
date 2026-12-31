@@ -169,7 +169,7 @@ document.querySelectorAll('.outils-poles').forEach(o => {
 });
 
 // Bandes à faire défiler : le doigt suffit sur téléphone, des flèches s'ajoutent à la souris.
-document.querySelectorAll('.defile').forEach(d => {
+document.querySelectorAll('.glisse').forEach(d => {
   const b = (t, sens) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = t; x.setAttribute('aria-label', sens < 0 ? 'Précédent' : 'Suivant'); x.addEventListener('click', () => d.scrollBy({ left: sens * d.clientWidth * .8, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' })); return x; };
   const f = document.createElement('div'), g = b('‹', -1), r = b('›', 1); f.className = 'fleches'; f.append(g, r); d.after(f);
   const maj = () => { f.hidden = d.scrollWidth <= d.clientWidth + 4; g.disabled = d.scrollLeft < 4; r.disabled = d.scrollLeft + d.clientWidth > d.scrollWidth - 4; };

@@ -1,0 +1,14 @@
+/* Challenge Passerelle : l'univers de la plaquette. Bleu du club, blanc, photo de ciel, lettrage peint. */
+[data-univers="challenge-passerelle"] main{gap:clamp(34px,4.5vw,60px);padding-bottom:0}
+.passerelle{position:relative;margin:0 calc(50% - 50vw);height:clamp(430px,50vw,680px);overflow:hidden;background:#A9C3DE}
+.passerelle .joueurs{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.passerelle h1{position:relative;margin:0;padding-top:clamp(18px,2.4vw,34px);text-align:center;line-height:0;max-width:none;display:block}.passerelle h1 img{display:inline-block;width:clamp(270px,36vw,480px);height:auto}
+[data-univers="challenge-passerelle"] section h2{margin:0;line-height:0;text-align:center;justify-self:center}[data-univers="challenge-passerelle"] section h2 img{display:inline-block;height:clamp(34px,4vw,54px);width:auto;max-width:100%;object-fit:contain}
+.pas-intro{text-align:center;display:grid;justify-items:center;gap:14px}.pas-intro p{margin:0;max-width:62ch}.pas-intro .actions,.pas-engagement .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:8px}
+.pas-intro .pas-date{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 56px;max-width:none}.pas-date img{height:clamp(28px,3.4vw,46px);width:auto}
+.pas-jeu ul{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin:26px 0 0;padding:0;list-style:none;text-align:center}.pas-jeu li{display:grid;justify-items:center;gap:2px;line-height:1.25}.pas-jeu li img{height:clamp(58px,7vw,92px);width:auto;margin-bottom:10px}.pas-jeu span{color:var(--gris)}
+.pas-terrains>div{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,3vw,40px);margin-top:26px}.pas-terrains article{text-align:center}.pas-terrains article>img{display:block;width:100%;aspect-ratio:2;object-fit:cover}.pas-terrains h3{margin:16px 0 0;padding-bottom:12px;border-bottom:1px solid var(--bleu);line-height:0}.pas-terrains h3 img{display:inline-block;height:clamp(22px,2.4vw,32px);width:auto}.pas-terrains article p{margin:10px auto 0}
+.pas-entre{text-align:center}.pas-entre p{margin:18px auto 0;max-width:52ch}
+.pas-engagement{margin:0 calc(50% - 50vw);padding:clamp(34px,4.5vw,64px) 16px;background:var(--bleu);color:#fff;text-align:center;display:grid;gap:14px;justify-items:center}.pas-engagement h2 img{filter:brightness(0) invert(1)}.pas-engagement p{margin:0}.pas-engagement .btn{background:#fff;color:var(--bleu);border-color:#fff}.pas-engagement .btn.second{background:transparent;color:#fff}
+@media(max-width:760px){.pas-jeu ul{grid-template-columns:1fr 1fr;gap:20px 12px}.passerelle{height:112vw;max-height:560px}.passerelle h1 img{width:74vw;max-width:340px}[data-univers="challenge-passerelle"] section h2 img{max-width:86vw}}
+.pas-date{align-items:flex-end}.pas-date img[src*="u16"]{height:clamp(33px,4vw,54px)}.pas-jeu li{align-content:start}
