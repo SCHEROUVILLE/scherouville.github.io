@@ -167,3 +167,21 @@ document.querySelectorAll('.outils-poles').forEach(o => {
   const adresse = () => { const x = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))), p = x && x.closest('[data-pole]'); if (!p || !poles.includes(p)) return false; ouvrir(p); if (x !== p) x.scrollIntoView(); return true; };
   addEventListener('hashchange', adresse); if (!adresse()) ouvrir(poles[0]);
 });
+
+// Bandes à faire défiler : le doigt suffit sur téléphone, des flèches s'ajoutent à la souris.
+document.querySelectorAll('.defile').forEach(d => {
+  const b = (t, sens) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = t; x.setAttribute('aria-label', sens < 0 ? 'Précédent' : 'Suivant'); x.addEventListener('click', () => d.scrollBy({ left: sens * d.clientWidth * .8, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' })); return x; };
+  const f = document.createElement('div'), g = b('‹', -1), r = b('›', 1); f.className = 'fleches'; f.append(g, r); d.after(f);
+  const maj = () => { f.hidden = d.scrollWidth <= d.clientWidth + 4; g.disabled = d.scrollLeft < 4; r.disabled = d.scrollLeft + d.clientWidth > d.scrollWidth - 4; };
+  d.addEventListener('scroll', maj, { passive: true }); new ResizeObserver(maj).observe(d); d.addEventListener('load', maj, true); maj();
+});
+// Rejoindre le club : un seul formulaire à la fois. Sans JavaScript, les deux restent affichés.
+document.querySelectorAll('.qui-inscrire').forEach(n => {
+  const liens = [...n.querySelectorAll('a')], cibles = liens.map(a => document.getElementById(a.getAttribute('href').slice(1))), etapes = n.parentElement.querySelector('.etapes')?.closest('section');
+  const choisir = i => { liens.forEach((a, k) => { k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); cibles[k].hidden = k !== i; }); if (etapes) etapes.hidden = i === 1; };
+  liens.forEach((a, i) => a.addEventListener('click', ev => { ev.preventDefault(); choisir(i); history.replaceState(null, '', a.getAttribute('href')); }));
+  const adresse = () => { const i = cibles.findIndex(c => '#' + c.id === location.hash); if (i < 0) return; choisir(i); setTimeout(() => n.scrollIntoView()); };
+  choisir(0); adresse(); addEventListener('hashchange', adresse);
+});
+// Un lien vers un passage replié l'ouvre.
+{ const deplier = () => { const x = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))), d = x && x.closest('details'); if (d && !d.open) { d.open = true; x.scrollIntoView(); } }; addEventListener('hashchange', deplier); deplier(); }
