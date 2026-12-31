@@ -423,3 +423,10 @@ body:has(.conv:not([hidden],[hidden] *)) .inscrire-mobile{display:none}
 .buv-sodas{background:#A9CBEF;margin-bottom:clamp(10px,1.6vw,22px);padding:20px clamp(12px,3vw,40px) 22px;text-align:center}.buv-sodas h3{margin:0 0 14px;font-size:clamp(25px,2.2vw,32px);line-height:1.05;text-transform:uppercase;color:var(--encre)}.buv-sodas h3 b{margin-left:8px;color:var(--bleu)}
 .buv-sodas ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(6px,2vw,28px)}.buv-sodas li{display:grid;justify-items:center;gap:10px}.buv-sodas img{display:block;width:min(100%,112px);height:auto;filter:drop-shadow(7px 9px 7px rgba(10,30,70,.3));transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.buv-sodas li:hover img{transform:translateY(-8px) rotate(-3deg)}.buv-sodas span{font:700 clamp(17px,2.3vw,30px)/1 var(--titre);text-transform:uppercase;color:var(--encre);white-space:nowrap}
 @media(max-width:760px){.buv-sodas{padding:14px 10px 16px}}@media(prefers-reduced-motion:reduce){.buv-sodas img{transition:none}}
+
+.buv-sodas{background:#2C5BA4;color:#fff}.buv-sodas h3,.buv-sodas h3 b,.buv-sodas span{color:#fff}.buv-sodas .logo{width:min(100%,118px);height:66px;object-fit:contain;filter:none}.buv-sodas li:hover .logo{transform:none}.buv-sodas span{height:66px;display:flex;align-items:center}
+.buv-barres{margin:clamp(10px,1.6vw,22px) 0 0}.buv-barres .logo{width:min(100%,150px);height:72px}
+.buv-rayon.n5{grid-template-columns:repeat(5,1fr)}
+@media(max-width:900px){.buv-rayon.n5{grid-template-columns:repeat(6,1fr)}.buv-rayon.n5 li{grid-column:span 2}.buv-rayon.n5 li:nth-child(n+4){grid-column:span 3}.buv-rayon.n5 li:nth-child(n+4) img{max-height:120px}}
+@media(max-width:760px){.buv-sodas .logo,.buv-sodas span{height:48px}.buv-barres ul{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px}.buv-barres li{width:28%}.buv-barres .logo{height:52px}}
+.buv-sodas .logo[src*="coca-cola"]{width:auto;max-width:100%;border-radius:8px}@media(max-width:760px){.buv-sodas .logo[src*="coca-cola"]{height:auto;margin:auto 0;border-radius:5px}}
